@@ -1,0 +1,28 @@
+import re,json
+s=open('/home/claude/teil_story.js').read()+open('/home/claude/teil_kap2.js').read()+open('/home/claude/teil_schule.js').read()+open('/home/claude/teil_ende.js').read()+open('/home/claude/teil_episch.js').read()+open('/home/claude/teil_intro.js').read()+open('/home/claude/teil_zwille.js').read()
+L={}
+def h(w,t):
+    v=5381
+    for c in w+t:v=(v*33^ord(c))&0xffffffff
+    b='0123456789abcdefghijklmnopqrstuvwxyz';o=''
+    while v:o=b[v%36]+o;v//=36
+    return o
+for m in re.finditer(r"\['([KRUOBWQVNHMXYTAP])','((?:[^'\\]|\\.)*)'(?:,'(\w+)')?\]",s):L[h(m[1],m[2])]=(m[1],m[2],m[3] or '')
+N={'Urga':'U','Opa Stein':'O','Knolle':'W','Brutzel':'B','Klengbert':'K'}
+def spr(name,body):
+    for t in re.findall(r"'((?:[^'\\]|\\.)*)'",body):L[h(N[name],t)]=(N[name],t,'')
+i=s.index('const SPRUCH={');j=s.index('};',i)
+for m in re.finditer(r"'?(Urga|Opa Stein|Knolle|Brutzel|Klengbert)'?:\[((?:'(?:[^'\\]|\\.)*',?)+)\]",s[i:j]+s[s.index('Object.assign(SPRUCH'):]):spr(m[1],m[2])
+m=re.search(r"SPRUCH\.Klengbert\.push\((.*?)\);",s);spr('Klengbert',m[1])
+RUFE={'K':['Hier lang, Kleiner.','Na komm. Ich warte.','Bleib in meiner Nähe.','Nicht trödeln. Es wird hier nicht heller.','Siehst du die Hütten? Da hat früher eure Straße angefangen.','Gut gemacht, Kleiner!','Pass auf, hinter dir!','Boah. Das hätte ich nie geschafft.'],'R':['Wow, das leuchtet ja!','Baum fällt!','Zu hart. Dafür brauch ich was Besseres.','Lecker!','Hab dich!','Ich bin gleich wieder da!','Komm, Dreihorn!','Au! Das war gemein!','Aua!','Nochmal!'],'B':['Nächste Portion kommt!','Guter Stahl. Gute Pfanne.','Essen ist fertig!']}
+RUFE['A']=['Killer Instinct 2000!'];RUFE['H']=['Hab ich dich gehört.','Nicht rennen auf dem Flur!','Ruhe!'];RUFE['Y']=['Roggo? Wo bist du denn?']
+for t in ['Aldi Alex, los!','Champion Charlie, los!','Big Boss Bakin, los!','Almdudler! Schmeckt wie Sommer!']:RUFE.setdefault('R',[]).append(t)
+_h=open('/home/claude/teil_hilfe.js').read()
+for t in re.findall(r",s:'((?:[^'\\\\]|\\\\.)*)'",_h)+re.findall(r"\w+:'((?:[^'\\\\]|\\\\.)*)'",_h[_h.index('const HI={'):_h.index('const HILF_=')]):RUFE['K'].append(t)
+RUFE['X']=['Roggo, komm mal her.']
+for m in re.finditer(r"ruf(?:Von)?\('([A-Z])','((?:[^'\\]|\\.)*)'",s):RUFE.setdefault(m[1],[]).append(m[2])
+for w in RUFE:
+    for t in RUFE[w]:L[h(w,t)]=(w,t,'ruf')
+json.dump(L,open('zeilen.json','w'),ensure_ascii=False,indent=0)
+if __name__=='__main__':
+    from collections import Counter;print(len(L),Counter(v[0] for v in L.values()),sum(len(v[1]) for v in L.values()));print([v for v in L.values() if re.search(r'[0-9]|[A-ZÄÖÜ]{2}|…|„',v[1])])

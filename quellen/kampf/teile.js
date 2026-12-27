@@ -1,0 +1,13 @@
+// Teilchen, Feuer, Seifenblasen
+const TN=2600,tp=[],tG=new T.BufferGeometry(),tP=new Float32Array(TN*3),tC=new Float32Array(TN*3),tS=new Float32Array(TN);let tI=0;
+for(let i=0;i<TN;i++)tp.push({l:0});tG.setAttribute('position',new T.BufferAttribute(tP,3));tG.setAttribute('color',new T.BufferAttribute(tC,3));tG.setAttribute('gr',new T.BufferAttribute(tS,1));
+const tMat=new T.ShaderMaterial({transparent:true,depthWrite:false,vertexColors:true,uniforms:{h:{value:600}},vertexShader:'attribute float gr;uniform float h;varying vec3 c;void main(){c=color;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(220.,gr*h/max(.1,-m.z));gl_Position=projectionMatrix*m;}',fragmentShader:'varying vec3 c;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=pow(1.-d,1.6);gl_FragColor=vec4(c*(1.1+a*1.6),a);}'});
+const punkte=new T.Points(tG,tMat);punkte.frustumCulled=false;scene.add(punkte);const _c=new T.Color();
+function teil(x,y,z,vx,vy,vz,l,farbe,s,g=9){const p=tp[tI];_c.set(farbe);Object.assign(p,{x,y,z,vx,vy,vz,l,m:l,s,g});tC.set([_c.r,_c.g,_c.b],tI*3);tG.attributes.color.needsUpdate=true;tI=(tI+1)%TN}
+function teilchen(dt){for(let i=0;i<TN;i++){const p=tp[i];if(p.l<=0){tS[i]=0;continue}p.l-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.y<.03&&p.g>3){p.y=.03;p.vy*=-.2;p.vx*=.6;p.vz*=.6}tP[i*3]=p.x;tP[i*3+1]=p.y;tP[i*3+2]=p.z;tS[i]=p.s*Math.min(1,p.l/p.m*2)}tG.attributes.position.needsUpdate=tG.attributes.gr.needsUpdate=true;tMat.uniforms.h.value=renderer.domElement.height*.9}
+const spritz=(x,y,z,farbe,n=8,v=2.6,s=.09)=>{for(let i=0;i<n;i++)teil(x,y,z,rnd(-v,v),rnd(.4,v*1.3),rnd(-v,v),rnd(.35,.8),Array.isArray(farbe)?farbe[i%farbe.length]:farbe,s*rnd(.6,1.3))};
+const BUNT=['#ff4d5e','#ffc23d','#4fd66b','#4fc6ff','#c37bff','#ff8a3c'];
+const seifMat=new T.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.22,roughness:.02,metalness:0,iridescence:1,iridescenceIOR:1.35,iridescenceThicknessRange:[180,520],envMapIntensity:2.2,side:T.DoubleSide,depthWrite:false});
+const blasen=[];for(let i=0;i<26;i++){const o=new T.Mesh(ball(1,18,14),seifMat);o.visible=false;scene.add(o);blasen.push({o,l:0})}
+let bI=0;function blase(x,y,z,s,vx=0,vz=0,l=4){const b=blasen[bI];bI=(bI+1)%blasen.length;b.l=l;b.s=s;b.vx=vx+rnd(-.15,.15);b.vz=vz+rnd(-.15,.15);b.o.position.set(x,y,z);b.o.visible=true;b.ph=rnd(6)}
+function blasenTick(dt){for(const b of blasen)if(b.l>0){b.l-=dt;const t=U.uT.value;b.o.position.x+=(b.vx+Math.sin(t*2+b.ph)*.15)*dt;b.o.position.z+=(b.vz+Math.cos(t*1.7+b.ph)*.15)*dt;b.o.position.y+=.42*dt;const w=1+Math.sin(t*7+b.ph)*.05;b.o.scale.set(b.s*w,b.s/w,b.s*w);if(b.l<=0){b.o.visible=false;spritz(b.o.position.x,b.o.position.y,b.o.position.z,'#dff6ff',4,.7,.03)}}}
