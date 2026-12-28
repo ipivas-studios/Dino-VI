@@ -25,7 +25,7 @@ function padTick(r){const g=padLies();if(!g){if(PAD.an){PAD.an=false;joy.x=joy.y
  else if(zustand==='kino'){if(neu(0)&&!$('kSz').hidden)szWeiter();if(neu(9))kinoVor()}
  else if(zustand==='rede'){if(neu(0)||neu(1))weiter()}
  else{const[x,y]=tot(g.axes[0]||0,g.axes[1]||0);joy.x=x;joy.y=y;const[u,v]=tot(g.axes[2]||0,g.axes[3]||0);if(!P.ziel)cam.yaw-=u*Math.abs(u)*3.4*r*REG.empf;cam.pitch=clamp(cam.pitch+v*Math.abs(v)*1.9*r*REG.empf*(REG.umk?-1:1),-.1,.9);taste.ShiftLeft=B[6]||B[10]?1:0;
-  for(const i of[5,7,2]){if(neu(i))schlagAn();if(los(i))schlagAus()}for(const[i,t]of[[0,'nutz'],[1,'rolle'],[3,'saft'],[4,'parry'],[11,'fokus'],[12,'tipp'],[13,'karte'],[14,'reiten'],[15,'waffe'],[8,'karte']])if(neu(i))TUN[t]();if(neu(9))menu()}
+  for(const i of[5,7,2]){if(neu(i))schlagAn();if(los(i))schlagAus()}for(const[i,t]of[[0,'nutz'],[1,'rolle'],[3,'saft'],[4,'parry'],[11,'fokus'],[12,'tipp'],[13,'karte'],[15,'waffe'],[8,'karte']])if(neu(i))TUN[t]();if(neu(9))menu()}
  if(zustand!=='spiel'){joy.x=joy.y=0;taste.ShiftLeft=0}PAD.v=B}
 schritt=(f=>dt=>{padTick(dt);f(dt)})(schritt);
 addEventListener('gamepadconnected',()=>{if(zustand==='spiel')zeig('Controller verbunden',2.5)});

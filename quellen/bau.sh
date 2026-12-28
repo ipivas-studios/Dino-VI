@@ -1,0 +1,1 @@
+cd /home/claude; python3 bau_welt.py && python3 bau_spiel.py && python3 bau_kampf.py && python3 bau_ultra.py && python3 bau_optik.py; for f in welt6/*.js; do node --check $f||echo BAD $f;done; cat welt6/{licht,welt,figuren,partikel,teile,treffer,klang,waffen,spiel}.js > /tmp/alle.js; node --check /tmp/alle.js
