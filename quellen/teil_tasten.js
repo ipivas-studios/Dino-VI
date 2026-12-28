@@ -10,3 +10,7 @@ function taTick(r){const art=PAD.an?'pad':touch?'finger':'pc';if(art!==taArt){ta
 padTick=(f=>r=>{f(r);taTick(r)})(padTick);
 addEventListener('keydown',e=>{if(e.repeat||offen())return;const g=id=>!$(id).hidden&&$(id).offsetParent!==null||!$(id).hidden&&getComputedStyle($(id)).position==='fixed';if(e.code==='KeyU'){if(zustand==='kino'&&g('kWeg'))$('kWeg').click();else if(zustand==='rede'&&g('dWeg'))$('dWeg').click()}else if(e.code==='KeyN'&&zustand==='kino'&&g('kSz'))$('kSz').click()});
 $('tasten').textContent=$('tasten').textContent.replace('H: Tipp.','H: Hilfe und Steuerung.').replace('T: Menü.','T: Menü. U: überspringen.');
+/* Titelbild: Weiterspielen oder ganz von vorne */
+const VONV=document.createElement('button');VONV.id='vonvorne';VONV.textContent='Von vorne beginnen';VONV.hidden=!(laden()?.phase>0);$('neu').after(VONV);let vvT=0;
+function vonVorne(){D=NEU();sichern();stZ='stadt';for(const f of feinde)if(f.an)weg(f);for(const c of CAMPS)Object.assign(c,{an:false,leer:0,tot:0});EPI.st='';weltZeig();stimmung(1,1);hudStufe();waehl('faust');beginn(true)}
+VONV.onclick=()=>{if(!VONV.dataset.sicher){VONV.dataset.sicher=1;VONV.textContent='Wirklich? Dein Spielstand wird gelöscht';clearTimeout(vvT);vvT=setTimeout(()=>{delete VONV.dataset.sicher;VONV.textContent='Von vorne beginnen'},6000);return}clearTimeout(vvT);vonVorne()};
