@@ -15,5 +15,5 @@ Dann `http://localhost:8000` öffnen. three.js und die Schriften kommen aus dem 
 ## Aufbau
 
 - `index.html` und `*.js`: das fertige Spiel
-- `bilder/`, `modelle/`, `musik/`, `stimmen/`: Texturen, 3D-Modelle, Musik und KI-Stimmen
+- `bilder/`, `modelle/`, `musik/`, `stimmen/`, `geraeusche/`: Texturen, 3D-Modelle, Musik, KI-Stimmen und Geräusche
 - `quellen/`: Bauskripte und Textbausteine, aus denen die Spieldateien entstehen. Die Pfade darin sind noch auf die ursprüngliche Arbeitsumgebung eingestellt.

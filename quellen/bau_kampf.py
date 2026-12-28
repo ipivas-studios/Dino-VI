@@ -7,15 +7,20 @@ def r(a,b,n=1):
 r("let waffe='holz';","""let waffe='faust';
 /* Puste: drei Schläge sind frisch, danach wird jeder ohne Pause schwächer und langsamer */
 const muede=()=>clamp(((P.hast||0)-2.9)/3,0,1);let hastN=0;
+// Leer gehauen: Roggo keucht, kann nichts tun und steckt mehr ein
+function pusteWeg(){ende();P.akt='puste';P.t=0;P.d=1.7;P.puffer='';P.pT=0;P.hast=3;roggo.spiele('stolpern',{d:1.85,bis:.55,fade:.12});roggo.mim={staunen:.5,traurig:.5};if(ac){knRausch('bandpass',700,300,1.2,.30,.45);nachher(.55,()=>knRausch('bandpass',650,280,1.2,.26,.45))}hastSag();return true}
 function hastSag(){hastN++;if(hastN===1||hastN===4)zeig('Aus der Puste! Drei Schläge, dann kurz warten',3.4);else rufAus('K',['Nicht nur draufhauen. Rollen, warten, dann zuschlagen.'],75)}
 """)
-r("function schlag(){const w=WAFFEN[waffe];if(!kostet(w.a))return true;","function schlag(){const w=WAFFEN[waffe];if(waffe==='muskete'&&!musBereit())return true;let mu_=muede();if(P.au<w.a*.6)mu_=Math.max(mu_,.85);if(!kostet(w.a*(1+.5*mu_)))return true;P.hast=Math.min(6.5,(P.hast||0)+(fern_()?.55:1));P.hT=.30;P.sId=(P.sId||0)+1;")
+r("function schlag(){const w=WAFFEN[waffe];if(!kostet(w.a))return true;","function schlag(){const w=WAFFEN[waffe];if(waffe==='muskete'&&!musBereit())return true;const mu0=muede(),eng=feinde.some(f=>f.an&&f.st!=='tot'&&f.st!=='ruhe'&&reich(f)<13)||EPI.ph==='hand',kn=feinde.some(f=>f.an&&f.st==='taumel'&&!f.kritisiert&&reich(f)<3.2),pr=w.a*(eng&&!kn?[1,1.35,1.8,2.6][Math.min(3,Math.floor((P.hast||0)+.15))]:1);let mu_=eng?mu0:0;if(eng&&!kn&&P.au<pr*.85)return pusteWeg();P.au=Math.max(P.au,2);if(!kostet(pr))return true;P.hast=Math.min(6.5,(P.hast||0)+(fern_()?.55:1));P.hT=.30;P.sId=(P.sId||0)+1;")
 r("const zw=waffe==='zwille',s=P.s=zw?ZW_S:SCHLAG[P.kombo];","const zw=fern_(),s=P.s=zw?(waffe==='muskete'?MU_S:ZW_S):SCHLAG[P.kombo];")
 r("*(wirkt('almdudler')?1.25:1);\n const krit=","*(wirkt('almdudler')?1.25:1);\n const krit=")
 r("P.krit=krit||null;","P.krit=krit||null;if(krit)mu_=0;P.mu=mu_;P.v*=1-.30*mu_;if(mu_>.45&&feinde.some(f=>f.an&&f.st==='jagd'&&reich(f)<5))hastSag();")
 r("const spaet=P.akt==='schlag'&&P.ph===3&&P.t>.09,","const spaet=P.akt==='schlag'&&P.ph===3&&P.t>(P.kombo===2?.32:.13)+.16*(P.mu||0),")
 r("P.kT-=dt;P.auP-=dt;","P.kT-=dt;P.auP-=dt;if(P.akt!=='schlag'&&(P.hT=(P.hT||0)-dt)<0)P.hast=Math.max(0,(P.hast||0)-dt*2.6);")
-r("P.auP=.55;return true","P.auP=.65;return true")
+r("P.auP=.55;return true","P.auP=.85;return true")
+r("const kostet=n=>{if(P.au<=1)return false;if(!gott)P.au=","const kostet=n=>{if(P.au<=1)return false;P.au=")
+r("else if(P.akt==='aua'){if(P.t>=P.d){","else if(P.akt==='puste'){mx=mz=0;P.auP=Math.min(P.auP,.2);if(P.t>=P.d){P.akt='';P.hast=1.5;roggo.mim={}}}\n else if(P.akt==='aua'){if(P.t>=P.d){")
+r("n*=haerte(f);if(f.lvl)zuStark(f);","n*=haerte(f)*(P.akt==='puste'?1.6:1);if(f.lvl)zuStark(f);")
 r("P.offen=null;S.parry();P.par=0;","P.offen=null;S.parry();P.par=0;P.hast=0;")
 r("const kraft=w.w*(s.m>1.3?1.35:1)*(1+lad*.75)*(P.krit?1.35:1);","const fr_=1-.62*(P.mu||0)*(1-lad),kraft=w.w*(s.m>1.3?1.35:1)*(1+lad*.75)*(P.krit?1.35:1)*(1-.5*(P.mu||0));if(lad>.6)P.hast=Math.max(0,P.hast-1.5);")
 r("if(!f.an||f.st==='tot'||P.tr.has(f)||P.krit&&f!==P.krit)continue;","if(!f.an||f.st==='tot'||f.st==='weich'&&f.t>.06||P.tr.has(f)||P.krit&&f!==P.krit)continue;")
@@ -24,6 +29,8 @@ r("wunde(f,{n:w.k*s.m*(1+lad*1.5)*(P.krit?2.8:1),h:w.h*s.m*(1+lad*1.6),kraft,","
 r("if(P.renn){if(!gott)P.au-=dt*8;P.auP=.3}","P.ruhe=!innen&&!K.kampf&&!EPI.ph&&!feinde.some(f=>f.an&&f.st!=='tot'&&f.st!=='ruhe');P.weit=P.renn&&P.ruhe?Math.min(1,(P.weit||0)+dt*.45):0;if(P.renn&&!P.ruhe){if(!gott)P.au-=dt*8;P.auP=.3}")
 r("v=(P.renn?6.4:4.1)","v=(P.renn?6.4+1.9*(P.weit||0):4.1)")
 r("const drueck=was=>{if(zustand!=='spiel')return;","const drueck=was=>{if(zustand!=='spiel')return;if(P.reit)return rittTaste(was);")
+r("f.typ==='raptor'&&o.kraft>1.25&&REG.stoss>.4)","f.typ==='raptor'&&o.kraft>1.25&&(P.lade>.45||o.krit||f.wesen==='jung'||P.reit||!o.art)&&REG.stoss>.4)")
+r("if(!tu(was)){P.puffer=was;P.pT=.32}};","if(!tu(was)){if(was==='schlag'&&P.akt==='schlag'&&P.puffer==='schlag'&&U.uT.value-(P.hZ||0)>.13&&feinde.some(f=>f.an&&f.st!=='tot'&&f.st!=='ruhe'&&reich(f)<9)){P.hZ=U.uT.value;P.hast=Math.min(6.5,(P.hast||0)+.22)}P.puffer=was;P.pT=.32}};")
 # --- Fernwaffen
 r("if(waffe==='zwille')P.vor=0","if(fern_())P.vor=0")
 r("if(waffe==='zwille')zwSchuss();","if(waffe==='muskete')muSchuss();else if(waffe==='zwille')zwSchuss();")
@@ -32,10 +39,10 @@ r("an&&waffe!=='zwille',wO[waffe]","an&&!fern_(),wO[waffe]")
 r("const WAFN=k=>(k==='zwille'?'Zwille: '+lehmAkt().n:","const WAFN=k=>(k==='zwille'?'Zwille: '+lehmAkt().n:k==='muskete'?'Muskete: '+(D.pulver||0)+' Böller':")
 # --- Gegner
 r("function weg(f){f.an=false;","""/* Wesen: jeder Gegner hat seine Art zu kämpfen. weich = Ausweichen, spam = Ausweichen, wenn man nur draufhaut, h = Ausholzeit, ruh = Pause danach, zuck = so oft lässt er sich unterbrechen */
-const WESEN={jung:{n:'Jungtier',hp:.72,dm:.72,gr:.84,weich:0,spam:.12,h:1.22,ruh:1.5,zuck:6,v:.88,beute:.7,feig:1,nur:['biss','hops'],f:[1.5,1.32,.92]},normal:{halt:1.4,hp:1,dm:1,gr:1,weich:.14,spam:.50,h:1,ruh:1,zuck:3,v:1,beute:1,flanke:1,gier:1,zick:1},
- leit:{n:'Leittier',halt:1.9,hp:1.45,dm:1.15,gr:1.15,weich:.38,spam:.55,h:.92,ruh:.72,zuck:2,v:1.1,beute:2,flanke:1,gier:1,zick:1,finte:.28,f:[1.25,.42,.30]},kompy:{hp:1,dm:1,gr:1,weich:.05,spam:.25,h:1,ruh:1,zuck:9,v:1,beute:1,feig:1,zick:1},frech:{n:'Frechdachs',hp:1.7,dm:1.25,gr:1.28,weich:.42,spam:.45,h:.86,ruh:.6,zuck:9,v:1.12,beute:2,gier:1,zick:1,finte:.2},
- schwer:{hp:1,dm:1,gr:1,weich:0,spam:0,h:1,ruh:1,zuck:9,v:1,beute:1,gier:1,dreh:1},boss:{hp:1,dm:1,gr:1,weich:.16,spam:.50,h:1,ruh:.92,zuck:2,v:1.05,beute:1,gier:1,zick:1,finte:.12,dreh:1}},wes=f=>f.boss?WESEN.boss:WESEN[f.wesen]||WESEN.normal;
-function wesenAn(f,c){f.grB??=f.d.gr;const i=feinde.filter(q=>q.an&&q!==f&&q.camp===c).length,z=hash3(c.i+3,i+1,f.typ.length),l=f.lvl||1;let w=f.typ;if(f.typ==='rex')w='normal';else if(f.typ==='waechter')w='schwer';else if(f.typ==='kompy')w=l>1&&!c.story&&i===(c.i*7&1)&&z>.35?'frech':'kompy';else{const da=feinde.some(q=>q.an&&q!==f&&q.camp===c&&q.wesen==='leit'),[a,b]=l<2?[.55,0]:l<3?[.32,.24]:[.18,.42];w=c.story&&D.kap<5?(i?'normal':'jung'):z<a?'jung':!da&&z>1-b&&!amZiel(c)?'leit':'normal'}
+const WESEN={jung:{n:'Jungtier',halt:1.2,hp:.72,dm:.72,gr:.84,weich:0,spam:.30,h:1.22,ruh:1.5,zuck:2,v:.88,beute:.7,feig:1,nur:['biss','hops'],f:[1.5,1.32,.92]},normal:{halt:2,hp:1.1,dm:1,gr:1,weich:.16,spam:.70,h:1,ruh:1,zuck:1,v:1,beute:1,flanke:1,gier:1,zick:1},
+ leit:{n:'Leittier',halt:2.7,hp:1.5,dm:1.15,gr:1.15,weich:.38,spam:.60,h:.92,ruh:.72,zuck:1,v:1.1,beute:2,flanke:1,gier:1,zick:1,finte:.28,f:[1.25,.42,.30]},kompy:{hp:1,dm:1,gr:1,weich:.08,spam:.55,h:1,ruh:1,zuck:9,v:1,beute:1,feig:1,zick:1},frech:{n:'Frechdachs',hp:1.7,dm:1.25,gr:1.28,weich:.42,spam:.45,h:.86,ruh:.6,zuck:9,v:1.12,beute:2,gier:1,zick:1,finte:.2},
+ schwer:{hp:1,dm:1,gr:1,weich:0,spam:0,h:1,ruh:1,zuck:9,v:1,beute:1,gier:1,dreh:1},boss:{hp:1,dm:1,gr:1,weich:.16,spam:.60,h:1,ruh:.92,zuck:1,v:1.05,beute:1,gier:1,zick:1,finte:.12,dreh:1}},wes=f=>f.boss?WESEN.boss:WESEN[f.wesen]||WESEN.normal;
+function wesenAn(f,c){f.grB??=f.d.gr;const i=feinde.filter(q=>q.an&&q!==f&&q.camp===c).length,z=hash3(c.i+3,i+1,f.typ.length),l=f.lvl||1;let w=f.typ;if(f.typ==='rex')w='normal';else if(f.typ==='waechter')w='schwer';else if(f.typ==='kompy')w=l>1&&!c.story&&i===(c.i*7&1)&&z>.35?'frech':'kompy';else{const da=feinde.some(q=>q.an&&q!==f&&q.camp===c&&q.wesen==='leit'),[a,b]=l<2?[.55,0]:l<3?[.32,.24]:[.18,.42];w=c.story&&D.kap<5?(i?'normal':'jung'):z<a||amZiel(c)&&i%2?'jung':!da&&z>1-b&&!amZiel(c)?'leit':'normal'}
  f.wesen=w;const W_=WESEN[w];f.hpM*=W_.hp;f.dm*=W_.dm;f.ha0??=f.haltM;f.haltM=f.ha0*(W_.halt||1);f.d.gr=f.grB*W_.gr;Object.assign(f,{wCd:0,sId_:P.sId||0,zuN:0,zuZ:0,finte:0,floh:0,konter:0});f.d.m.traverse(x=>{const m=x.material;if(x.isMesh&&m.name==='feder'){m.w0??=m.color.clone();m.color.copy(m.w0);if(W_.f){m.color.r*=W_.f[0];m.color.g*=W_.f[1];m.color.b*=W_.f[2]}}});if(w==='leit'&&!wesenAn.g){wesenAn.g=1}}
 const wName=f=>{const n=!f.boss&&wes(f).n,s=f.lvl>D.lvl?'Stufe '+f.lvl:'';return n?s?n+', '+s:n:s};
 // Sprung zur Seite oder nach hinten. Währenddessen geht der Hieb ins Leere
@@ -47,18 +54,18 @@ function klug(f,dt,e,lebt){const R=wes(f),d=f.d;f.wCd-=dt;
  if(f.st==='holt'&&f.finte&&f.t<f.h*.55&&!f.jetzt){f.finte=0;weiche(f,(rnd()<.5?1:-1)*1.2,1);return true}
  if(f.st!=='jagd')return false;
  // Er sieht den Schlag kommen
- if(P.akt==='schlag'&&P.ph===1&&P.t>.03&&f.sId_!==P.sId){f.sId_=P.sId;const w=WAFFEN[waffe],na=fern_()?diff(winkel(roggo,d),roggo.yaw)<.2&&e>3:e<w.r+d.r+.9&&diff(winkel(roggo,d),roggo.yaw)<1;if(na&&f.wCd<=0&&!P.krit&&rnd()<R.weich+R.spam*clamp(((P.hast||0)-2)/2.5,0,1)){weiche(f,fern_()?(rnd()<.5?1:-1)*1.5:undefined,R.gier&&(P.hast||0)>2);return true}}
+ if(P.akt==='schlag'&&P.ph===1&&P.t>.03&&f.sId_!==P.sId){f.sId_=P.sId;const w=WAFFEN[waffe],na=fern_()?diff(winkel(roggo,d),roggo.yaw)<.2&&e>3:e<w.r+d.r+.9&&diff(winkel(roggo,d),roggo.yaw)<1;if(na&&f.wCd<=0&&!P.krit&&rnd()<R.weich+R.spam*clamp(((P.hast||0)-1.4)/1.6,0,1)){weiche(f,fern_()?(rnd()<.5?1:-1)*1.5:undefined,R.gier&&(P.hast||0)>2);return true}}
  // Unachtsamkeit wird bestraft
- if(R.gier&&(P.akt==='saft'&&e<8||P.akt==='schlag'&&P.ph===3&&(P.mu||0)>.4&&e<4.5))f.cd=Math.min(f.cd,.06);
+ if(P.akt==='puste'&&e<9&&f.typ!=='rex')f.cd=Math.min(f.cd,.05);if(R.gier&&(P.akt==='saft'&&e<8||P.akt==='schlag'&&P.ph===3&&(P.mu||0)>.4&&e<4.5))f.cd=Math.min(f.cd,.06);
  if(R.feig&&!f.boss&&!f.floh&&f.hp<f.hpM*.38&&rnd()<dt*4){f.floh=1;f.st='flucht';f.t=rnd(1.8,2.8);S.kreisch(.3);return true}
  // Wer hinter einem Schweren steht, bekommt den Schwanz
  if(R.dreh&&f.typ==='waechter'&&f.cd<=0&&e<3.1&&diff(winkel(d,roggo),d.yaw)>1.5){const a=ANGR.waechter[2];f.a=a;f.letzt=a.n;f.st='holt';f.t=f.h=a.h;warne(f,a.p);f.noch=0;d.bruell=.3;S.kreisch(.4);return true}
  return false}
 // Wer nicht dran ist, schleicht in Roggos Rücken
-const platzW=f=>{if(wes(f).flanke&&feinde.some(q=>q!==f&&q.an&&q.camp===f.camp&&q.st!=='tot'&&abst(q.d,roggo)<9)&&!(f.cd<.3)){const a=winkel(roggo,f.d),zi=roggo.yaw+Math.PI+f.seite*.55,k=Math.atan2(Math.sin(zi-a),Math.cos(zi-a));return clamp(k,-.8,.8)}return f.seite*.55},anlauf=(f,e)=>{const R=wes(f),fe=fern_(),k=R.zick&&(fe||e>7)?Math.sin(U.uT.value*(fe?3:1.8)+f.d.ph0*3)*Math.min(fe?4:2.2,e*.32):0,a=winkel(f.d,roggo);return{x:roggo.x+Math.cos(a)*k,z:roggo.z-Math.sin(a)*k,v:R.v*(fe&&R.zick?1.18:1)}},
+const platzW=f=>{if(wes(f).flanke&&feinde.some(q=>q!==f&&q.an&&q.camp===f.camp&&q.st!=='tot'&&abst(q.d,roggo)<9)&&!(f.cd<.3)){const a=winkel(roggo,f.d),zi=roggo.yaw+Math.PI+f.seite*.55,k=Math.atan2(Math.sin(zi-a),Math.cos(zi-a));return clamp(k,-.8,.8)}return f.seite*.55},anlauf=(f,e)=>{const R=wes(f),fe=fern_(),k=R.zick&&(fe||e>7)?Math.sin(U.uT.value*(fe?3:1.8)+(f.d.ph0??f.d.ph??0)*3)*Math.min(fe?4:2.2,e*.32):0,a=winkel(f.d,roggo);return{x:roggo.x+Math.cos(a)*k,z:roggo.z-Math.sin(a)*k,v:R.v*(fe&&R.zick?1.18:1)}},
  rudel=f=>(f.lvl||1)>2&&feinde.some(q=>q.an&&q.camp===f.camp&&q.wesen==='leit'&&q.st!=='tot')?1:0;
 // Nach ein paar Treffern in Folge lässt er sich nicht mehr unterbrechen und schlägt zurück
-function zuckt(f,o){const t=U.uT.value;if(t-(f.zuZ||0)>2.4)f.zuN=0;f.zuZ=t;f.zuN=(f.zuN||0)+1;if(!o.matt&&f.zuN<=wes(f).zuck)return true;if(f.st!=='holt'){f.st='jagd';f.cd=0;f.zuN=0;if(f.wCd<=0&&rnd()<.5&&!f.extra)weiche(f,undefined,1)}return false}
+function zuckt(f,o){const t=U.uT.value;if(t-(f.zuZ||0)>2.4||o.schwer&&!o.matt&&P.lade>.5)f.zuN=0;f.zuZ=t;f.zuN=(f.zuN||0)+1;if(!o.matt&&f.zuN<=wes(f).zuck)return true;if(f.st!=='holt'){f.st='jagd';f.cd=0;f.zuN=0;if(f.wCd<=0&&rnd()<.5&&!f.extra)weiche(f,undefined,1)}return false}
 function weg(f){f.an=false;""")
 r("function stell(f,c,x,z){feindArt(f,c);","function stell(f,c,x,z){feindArt(f,c);wesenAn(f,c);")
 r(" else if(f.st==='ruhe'){if(!f.wz"," else if(klug(f,dt,e,lebt)){}\n else if(f.st==='ruhe'){if(!f.wz")

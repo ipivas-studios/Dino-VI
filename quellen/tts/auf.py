@@ -4,10 +4,10 @@ from scipy.signal import butter,sosfilt,fftconvolve
 from speechmos import dnsmos
 L=json.load(open('zeilen.json'));Z='/home/claude/tts/einzeln/';os.makedirs(Z,exist_ok=True)
 # Sprecher, Tonlage (Abspielfaktor), Sprechtempo nach dem Umrechnen
-BES={'K':(5,.97,.95),'R':(3,1.30,1.0),'Q':(0,1.20,1.06),'U':(4,.95,1.0),'O':(9,.98,.88),'B':(6,.93,.92),'W':(7,.95,.92),'N':(8,1.0,.93),'V':(1,1.0,.86),'H':(9,.88,.88),'M':(4,1.03,1.0),'X':(5,.97,.88),'Y':(0,1.20,.96),'P':(7,.90,1.02),'T':(9,.74,.80),'A':(9,.80,1.0)}
+BES={'K':(5,.97,.95),'R':(3,1.30,1.0),'Q':(0,1.20,1.06),'U':(4,.95,1.0),'O':(9,.98,.88),'B':(6,.93,.92),'W':(7,.95,.92),'N':(8,1.0,.93),'V':(1,1.0,.86),'H':(9,.91,.90),'M':(4,1.03,1.0),'X':(5,.97,.88),'Y':(0,1.20,.96),'P':(7,.90,1.02),'T':(9,.74,.80),'A':(9,.80,1.0)}
 QUEUE_V={'Roggo. Du hast lange gebraucht.','Komm doch rein …'}
 def sprech(t):
-    for a,b in[('Rome Total War','Rohm Tohtel Wor'),('Crash Bandicoot','Kräsch Bändikuht'),('Killer Instinct 2000!','Killer Instinkt! Zwei! Tausend!'),('Dr Queues','Doktor Kjuhs'),('Dr Queue','Doktor Kjuh'),('Queue!','Kjuu!'),('Oh, Mann','Oh Mann'),('Baum fällt','Baum, fällt'),('Queue','Kjuh'),('Harry Potter 1 für die PlayStation','Harri Potter eins für die Pläistäischen'),('Champion','Tschämpjen'),('Charlie','Tscharli'),('Big Boss Bakin','Bigg Boss Bakin'),('Aldi Alex','Aldi Alex'),('MEINE','meine'),('MANFRED','Manfred'),('T-Rex','Tie-Rex'),('PLAY','Pläi'),('MANFRED!','Mannfred!'),('ß’s','s'),('Play','Pläi'),('Parry','Perri'),('Stufe 5','Stufe fünf'),('Stufe 4','Stufe vier'),('8 Jahre','acht Jahre'),('Seite 1','Seite eins'),('Seite 2','Seite zwei'),('„',''),('“',''),(' …','...'),('… ','... ')]:t=t.replace(a,b)
+    for a,b in[('Ruhe!','Ruhe! Ruhe!'),('Rome Total War','Rohm Tohtel Wor'),('Crash Bandicoot','Kräsch Bändikuht'),('Killer Instinct 2000!','Killer Instinkt! Zwei! Tausend!'),('Dr Queues','Doktor Kjuhs'),('Dr Queue','Doktor Kjuh'),('Queue!','Kjuu!'),('Oh, Mann','Oh Mann'),('Baum fällt','Baum, fällt'),('Queue','Kjuh'),('Harry Potter 1 für die PlayStation','Harri Potter eins für die Pläistäischen'),('Champion','Tschämpjen'),('Charlie','Tscharli'),('Big Boss Bakin','Bigg Boss Bakin'),('Aldi Alex','Aldi Alex'),('MEINE','meine'),('MANFRED','Manfred'),('T-Rex','Tie-Rex'),('PLAY','Pläi'),('MANFRED!','Mannfred!'),('ß’s','s'),('Play','Pläi'),('Parry','Perri'),('Stufe 5','Stufe fünf'),('Stufe 4','Stufe vier'),('8 Jahre','acht Jahre'),('Seite 1','Seite eins'),('Seite 2','Seite zwei'),('„',''),('“',''),(' …','...'),('… ','... ')]:t=t.replace(a,b)
     return t
 rng=np.random.default_rng(3)
 def raum(sr,ms=230,tr=.055):
@@ -28,9 +28,12 @@ def misch(x,sr,w,t):
             a=soxr.resample(x,44100,int(44100/r_)) if r_!=.5 else sosfilt(butter(2,420,'low',fs=sr,output='sos'),np.interp(np.arange(len(x)),np.arange(len(x)),x)*np.sin(np.arange(len(x))*2*np.pi*46/sr))*1.6
             a=a[:N-o_];y[o_:o_+len(a)]+=g_*a
         y=y+.42*fftconvolve(y,HALL)[:N];r=y[::-1];k=fftconvolve(r,HALL)[:N][::-1]*.10;x=np.tanh((y+k)*1.5)/1.5;x[-sr:]*=np.linspace(1,0,sr)
-    if w in'HXYA':
+    if w=='H': # verständlich auch auf kleinen Lautsprechern: weniger Bass, mehr Sprachbereich, wenig Hall
+        x=sosfilt(butter(2,190,'high',fs=sr,output='sos'),x);x=x+1.5*sosfilt(butter(2,[1300,4200],'band',fs=sr,output='sos'),x);y=np.zeros(len(x)+int(sr*.6));y[:len(x)]=x;x=y+.07*fftconvolve(y,HALL)[:len(y)]+.14*np.interp(np.arange(len(y))*.97,np.arange(len(y)),y)
+        e=np.sqrt(np.convolve(x**2,np.ones(1323)/1323,'same'))+1e-6;x=x*np.minimum(1,(.10/e)**.4)
+    if w in'XYA':
         y=np.zeros(len(x)+int(sr*.9));y[:len(x)]=x;x=y+.16*fftconvolve(y,HALL)[:len(y)]+(.22*np.interp(np.arange(len(y))*.985,np.arange(len(y)),y) if w!='H' else .3*np.interp(np.arange(len(y))*.94,np.arange(len(y)),y))
-    l=pl.Meter(sr,block_size=min(.4,len(x)/sr*.9)).integrated_loudness(x);x=x*10**((-18-l)/20) if np.isfinite(l) else x;return np.tanh(x*.9)/.9
+    l=pl.Meter(sr,block_size=min(.4,len(x)/sr*.9)).integrated_loudness(x);x=x*10**(((-13 if w=='H' else -18)-l)/20) if np.isfinite(l) else x;return np.tanh(x*.9)/.9
 def nimm(k,takes=3):
     w,t,o=L[k]
     if re.fullmatch(r'[…. ]+',t):return None
