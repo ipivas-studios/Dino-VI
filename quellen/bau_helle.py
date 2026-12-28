@@ -4,7 +4,7 @@ def r(a,c):
     global s
     assert s.count(a)==1,(s.count(a),a[:100]);s=s.replace(a,c)
 r("const an=P.akt==='schlag'&&P.ph===2||","const an=P.akt==='wirbel'||P.akt==='schlag'&&P.ph===2||")
-r("(P.akt==='puste'?1.6:1)","(P.akt==='puste'?P.kurz?1.25:1.6:1)")
+r("(P.akt==='puste'?1.6:1)","(P.akt==='puste'?P.kurz?1.25:2:1)")
 r("if(!haltT||P.renner||P.krit||P.lade<=0){P.ph=2;","if((!haltT||P.renner||P.krit||P.lade<=0)&&!hbLos()){P.ph=2;")
 r("for(const w in REZEPT)if(!D.waffen.includes(w))h+=","for(const w in REZEPT)if(!D.waffen.includes(w)&&(w!=='hellebarde'||D.hrez>1))h+=")
 r("zahle(REZEPT[w]);D.waffen.push(w);","zahle(REZEPT[w]);if(w==='hellebarde'){D.stufen[w]=hbStufe();zeig('Schlag halten und loslassen: Drehung',4)}D.waffen.push(w);")
@@ -16,6 +16,11 @@ n=0
 def fl(m):
     global n;n+=1;d={'.32':'.2','.05':'.2','.4':'.4','6':'14','.28':'.05','.35':'.3','.95':'1.0'};k=re.search(r'kompy:([\d.]+)',m[0])[1];return m[0].replace('raptor:','flug:'+d.get(k,'1')+',raptor:',1)
 s=re.sub(r"\{kompy:[\d.]+,raptor:[\d.]+[^}]*\}\)?\[(?:f|z)\.typ\]",fl,s);assert n>=7,n
+# Laufrichtung: volles Tempo immer vorwaerts, rueckwaerts nur langsam beim Zielen, kein Flattern bei leerer Ausdauer
+r("(taste.ShiftLeft||taste.ShiftRight||Math.hypot(joy.x,joy.y)>.96&&!(P.ziel&&reich(P.ziel)<5))&&P.au>0;","rennWill(r)&&!P.leer;P.vor=vorwaerts(r,dt,frei);")
+r("f.yaw=P.ziel&&!P.renn?dreh(","f.yaw=P.ziel&&!P.vor?dreh(")
+r("const sinnl=P.ziel&&!P.renn&&frei&&r&&diff(f.ri,f.yaw)>1.9;","P.rueck=!!(P.ziel&&!P.vor&&frei&&r)&&diff(f.ri,f.yaw)>(P.rueck?1.6:1.95);if(P.rueck){const m=Math.min(1,2.7/Math.max(.01,Math.hypot(mx,mz)));mx*=m;mz*=m}const sinnl=P.rueck;")
+r("function spieler(dt){","const shift_=()=>taste.ShiftLeft||taste.ShiftRight,rennWill=r=>{if(P.au<=0)P.leer=1;else if(P.leer&&(P.au>28||!shift_()&&Math.hypot(joy.x,joy.y)<.9))P.leer=0;const s=Math.hypot(joy.x,joy.y);P.voll_=s>(P.voll_?.88:.95);return shift_()||P.voll_&&!(P.ziel&&reich(P.ziel)<5)};\nfunction vorwaerts(r,dt,frei){P.vT=(P.vT||0)-dt;if(!frei||!r)return P.vor&&P.vT>0;if(!P.ziel)return true;const ab=diff(r.w,winkel(roggo,P.ziel.d)),e=reich(P.ziel),will=P.renn||!!shift_()||ab>(P.vor?1.45:1.75)&&(touch||PAD.an?r.l>.8:e>3.2)||e>(P.vor?11:13);if(will!==!!P.vor&&P.vT<=0){P.vT=.22;return will}return!!P.vor}\nfunction spieler(dt){")
 open(p,'w').write(s);print('Hellebarde ok')
 
 import glob
