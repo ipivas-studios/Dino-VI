@@ -1697,7 +1697,7 @@ naechster=(f=>(r,b)=>{const z=f(r,b);if(!z||z.typ!=='flug'||fern_()||b)return z;
 let flK=0;kamera=(f=>(dt,r)=>{f(dt,r);const z=P.ziel?.typ==='flug'&&P.ziel.an&&zustand==='spiel'?P.ziel:null;flK+=((z?1:0)-flK)*Math.min(1,r*4);if(flK>.01&&zustand==='spiel'){if(z)flK_.set(z.d.x,boden(z.d.x,z.d.z)+z.y,z.d.z);const q=camera.quaternion.clone();camera.lookAt(flK_);q.slerp(camera.quaternion,flK*.55);camera.quaternion.copy(q);camera.updateMatrixWorld()}})(kamera);const flK_=V3();
 
 /* ---------- Die Grabmaschine: Feuer macht Dampf, Dampf dreht das Rad, das Rad gräbt Lehm ---------- */
-const HOLZ_={holz:{n:'Holz',b:120,v:1},edel:{n:'Edelholz',b:240,v:1.5},mahagoni:{n:'Mahagoni',b:480,v:2.4}},MAZ=[0,60,180],LAG=[0,6,2],MKOST={holz:4,eisen:2};
+const HOLZ_={holz:{n:'Holz',b:120,v:1},edel:{n:'Edelholz',b:240,v:1.5},mahagoni:{n:'Mahagoni',b:480,v:2.4}},MAZ=[0,20,60],LAG=[0,6,2],MKOST={holz:4,eisen:2};
 const MP=(()=>{let b=null,m=1e9;for(let a=0;a<6.28;a+=.22)for(const r of[9,11,13,15]){const p={x:KUECHE.x+Math.sin(a)*r,z:KUECHE.z+Math.cos(a)*r};if(abst(p,GP)<6.4||abst(p,THEKE)<5)continue;let s=0;for(const[u,v]of[[0,0],[2,0],[-2,0],[0,1.8],[0,-1.8]])if(!frei(p.x+u,p.z+v,.9)||dStr(p.x+u,p.z+v)<.8)s+=9;s+=r*.12+abst(p,GP)*.08+(Math.abs(boden(p.x+2,p.z)-boden(p.x-2,p.z))+Math.abs(boden(p.x,p.z+2)-boden(p.x,p.z-2)))*3;if(s<m){m=s;b=p}}return b})();
 const MA=(()=>{const G=new T.Group(),R=new T.Group(),B=new Bau(),yaw=winkel(MP,KUECHE);G.position.set(MP.x,boden(MP.x,MP.z),MP.z);G.rotation.y=yaw;
  // Lehmgrube
