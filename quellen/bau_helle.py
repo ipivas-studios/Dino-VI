@@ -30,3 +30,8 @@ for f in glob.glob('/home/claude/welt6/*.js'):
         for a,c in [("s.uniforms.gL=grasM.gL;","s.uniforms.gL=grasM.gL;s.uniforms.uB=grasM.uB;"),("uniform float gL;uniform vec3 uIch;","uniform float gL;uniform vec2 uB;uniform vec3 uIch;"),("g*=smoothstep(L*.5,L*.38,distance(p,gM));","g*=smoothstep(L*.5,L*.38,distance(p,gM))*smoothstep(1.0,1.35,distance(p,uB));"),("grasM.gL={value:46};","grasM.gL={value:46};grasM.uB={value:new T.Vector2(9999,9999)};")]:
             assert t.count(a)==1,(t.count(a),a);t=t.replace(a,c)
         open(f,'w').write(t);print('Gras ok')
+# Bleibt das Startbild unfertig, sagt das Spiel es, statt endlos "Laedt" zu zeigen
+f='/home/claude/welt6/start.js';t=open(f).read();a="await window.himmelStart;window.geladen=true;"
+assert t.count(a)==1
+t=t.replace(a,"await window.himmelStart;if(document.getElementById('neu').disabled){text.textContent='Beim Starten ist etwas schiefgegangen. Dein Spielstand ist noch da. Bitte die Seite neu laden.';document.getElementById('neu').textContent='Geht gerade nicht'}window.geladen=true;")
+open(f,'w').write(t);print('Start ok')

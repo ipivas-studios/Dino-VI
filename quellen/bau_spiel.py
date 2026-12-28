@@ -112,6 +112,7 @@ s+=open('/home/claude/teil_lehm.js').read()
 s+=open('/home/claude/teil_komfort.js').read()
 s+=open('/home/claude/teil_tasten.js').read()
 s+=open('/home/claude/teil_leiste.js').read()
+s+=open('/home/claude/teil_startbild.js').read()
 open(Z+'spiel.js','w').write(s)
 h=open(K+'index.html').read().replace('#touch .gr{','#touch .gr{',1)
 def q(a,b):
