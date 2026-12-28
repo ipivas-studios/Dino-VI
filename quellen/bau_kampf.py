@@ -36,7 +36,7 @@ r("if(waffe==='zwille')P.vor=0","if(fern_())P.vor=0")
 r("if(waffe==='zwille')zwSchuss();","if(waffe==='muskete')muSchuss();else if(waffe==='zwille')zwSchuss();")
 r("roggo.ob&&waffe!=='zwille')roggo.ob.t","roggo.ob&&!fern_())roggo.ob.t")
 r("an&&waffe!=='zwille',wO[waffe]","an&&!fern_(),wO[waffe]")
-r("const WAFN=k=>(k==='zwille'?'Zwille: '+lehmAkt().n:","const WAFN=k=>(k==='zwille'?'Zwille: '+lehmAkt().n:k==='muskete'?'Muskete: '+(D.pulver||0)+' Böller':")
+r("(lehmStufe()?' ×'+D.lm[lehmStufe()]:''):","(lehmStufe()?' ×'+D.lm[lehmStufe()]:''):k==='muskete'?'Muskete: '+(D.pulver||0)+' Böller':")
 # --- Gegner
 r("function weg(f){f.an=false;","""/* Wesen: jeder Gegner hat seine Art zu kämpfen. weich = Ausweichen, spam = Ausweichen, wenn man nur draufhaut, h = Ausholzeit, ruh = Pause danach, zuck = so oft lässt er sich unterbrechen */
 const WESEN={jung:{n:'Jungtier',halt:1.2,hp:.72,dm:.72,gr:.84,weich:0,spam:.30,h:1.22,ruh:1.5,zuck:2,v:.88,beute:.7,feig:1,nur:['biss','hops'],f:[1.5,1.32,.92]},normal:{halt:2,hp:1.1,dm:1,gr:1,weich:.16,spam:.70,h:1,ruh:1,zuck:1,v:1,beute:1,flanke:1,gier:1,zick:1},
@@ -90,7 +90,7 @@ r("const o={x:p.x,z:p.z,r:.62,g,mi,i:ERZ.length,hp:3,wack:0};","const o={x:p.x,z
 r("[300,690],[70,60]],1)}","[300,690],[70,60]],1);setz([[1000,596],[760,520],[545,585],[322,612],[128,668],[92,622],[205,690],[430,770],[820,790],[1180,650],[1090,340],[700,130],[960,915],[372,250],[60,420],[1210,420]],0,1)}")
 r("e.hp=weg_?0:3;","e.hp=weg_?0:e.sw?2:3;")
 r("e.mi?'#9adcff':'#a8644a',","e.mi?'#9adcff':e.sw?'#f4dc40':'#a8644a',")
-r("else{gib('eisen',rnd()<.5?2:1);S.ding()}","else if(e.sw){gib('schwefel',rnd()<.5?3:2);S.ding();if(!(D.schwf)){D.schwf=1;ruf('R','Iih, das stinkt ja nach Ei!',5);nachher(1.8,()=>zeig('Schwefel. Brutzel macht daraus Schwarzpulver',4))}}else{gib('eisen',rnd()<.5?2:1);S.ding()}")
+r("else{gib('eisen',rnd()<.5?4:3);S.ding()}","else if(e.sw){gib('schwefel',rnd()<.5?4:3);S.ding();if(!(D.schwf)){D.schwf=1;ruf('R','Iih, das stinkt ja nach Ei!',5);nachher(1.8,()=>zeig('Schwefel. Brutzel macht daraus Schwarzpulver',4))}}else{gib('eisen',rnd()<.5?4:3);S.ding()}")
 r("e.g.rotation.z=Math.sin(U.uT.value*50)*.07*e.wack;","e.g.rotation.z=Math.sin(U.uT.value*50)*.07*e.wack;if(e.sw&&d<30&&rnd()<dt*5)teil(e.x+rnd(-.3,.3),rnd(.3,.6),e.z+rnd(-.3,.3),rnd(-.1,.1),rnd(.2,.5),rnd(-.1,.1),rnd(1.2,2.2),'#8a7a28',rnd(.12,.3),-.05);")
 r("const MAT={eisen:'Eisenerz',","const MAT={schwefel:'Schwefel',eisen:'Eisenerz',")
 r("{mithril:'#a8e4ff',edel:","{schwefel:'#f4e060',mithril:'#a8e4ff',edel:")

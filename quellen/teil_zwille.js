@@ -1,7 +1,7 @@
 /* ---------- Lehmklumpen und Zwille ---------- */
 // Drei Klumpen: klein, mittel, groß. Mit jedem Treffer wird Roggo besser, dann ist der nächste dran
 const LEHM=[{n:'Aldi Alex',r:.036,k:14,h:9,kr:.5,a:8,v:26,ab:0},{n:'Champion Charlie',r:.060,k:25,h:20,kr:.95,a:14,v:24,ab:12},{n:'Big Boss Bakin',r:.098,k:44,h:42,kr:1.7,a:23,v:21,ab:40,um:2.0}];
-const lehmStufe=()=>{const n=D.zw||0;return n>=LEHM[2].ab?2:n>=LEHM[1].ab?1:0},lehmAkt=()=>LEHM[lehmStufe()];
+const lehmStufe=()=>{const i=D.lsel||0;return i&&D.lm?.[i]>0?i:0},lehmAkt=()=>LEHM[lehmStufe()];
 function lehmBau(i){const r=LEHM[i].r,g=new T.SphereGeometry(r,i?34:26,i?24:18),p=g.attributes.position,v=new T.Vector3(),del=(x,y,z,w,t)=>{const l=Math.hypot(x,y,z),e=v.x*x/l+v.y*y/l+v.z*z/l;return e>1-w?-t*smooth(1-w,1-w*.35,e):0};
  for(let n=0;n<p.count;n++){v.fromBufferAttribute(p,n).normalize();const b=n3(v.x*1.7+i*9,v.y*1.7,v.z*1.7)*.16+n3(v.x*4.5,v.y*4.5+i*5,v.z*4.5)*.05;
   // Augen und Mund sind mit dem Finger eingedrückt
@@ -9,7 +9,7 @@ function lehmBau(i){const r=LEHM[i].r,g=new T.SphereGeometry(r,i?34:26,i?24:18),
   const f=r*(1+b+ge);p.setXYZ(n,v.x*f,v.y*f*(i===2?.88:.94),v.z*f)}
  g.computeVertexNormals();const m=new T.Mesh(g,new T.MeshStandardMaterial({color:['#a08058','#84633f','#644a30'][i],roughness:.82,normalMap:BI.erde_n,normalScale:new T.Vector2(.5,.5)}));m.castShadow=m.receiveShadow=true;const G=new T.Group();G.add(m);G.visible=false;scene.add(G);return G}
 Object.assign(WAFFEN,{zwille:{n:'Zwille',r:18,v:1,l:.1,f:'#c08050',get k(){return lehmAkt().k},get a(){return lehmAkt().a},get h(){return lehmAkt().h},get w(){return lehmAkt().kr}}});EKRAFT.zwille=0;
-SONDER.zwille=['Lehm',''];Object.defineProperty(SONDER.zwille,1,{get(){const s=lehmStufe();return s>1?'Bakin trifft auch alles, was daneben steht':`noch ${LEHM[s+1].ab-(D.zw||0)} Treffer bis ${LEHM[s+1].n}`}});
+SONDER.zwille=['Lehm',''];Object.defineProperty(SONDER.zwille,1,{get(){return'Aldi Alex geht nie aus. Champion Charlie und Big Boss Bakin macht die Grabmaschine'}});
 const ZW={ms:[0,1,2].map(lehmBau),flug:[],q:0,ba:null,q0:null};
 {const g=new T.Group(),B=new Bau();B.add('holz',rohr([[0,-.10,0,.017],[0,.05,0,.016]],10),null,'#7a5232',2);for(const s of[-1,1])B.add('holz',rohr(kurve([[0,.035,0],[s*.045,.085,0],[s*.058,.175,0]],8,.0125),9),null,'#7a5232',2);for(let i=0;i<5;i++)B.add('stoff',new T.TorusGeometry(.0185,.004,6,14),mat4(0,-.075+i*.022,0,1.5),'#a83a28');for(const s of[-1,1])B.add('gummi',new T.TorusGeometry(.0145,.004,6,12),mat4(s*.057,.158,0,1.57),'#c84a30');B.fertig(g);wO.zwille=g;roggo.halte(g,'R',.45);g.visible=false;ZW.q0=g.quaternion.clone();
  const G=new T.CylinderGeometry(.0042,.0042,1,6);G.translate(0,.5,0);const M_=new T.MeshStandardMaterial({color:'#b83c26',roughness:.5});ZW.ba=[0,1].map(()=>{const o=new T.Mesh(G,M_);o.castShadow=true;o.visible=false;scene.add(o);return o});ZW.le=new T.Mesh(rbox(.05,.032,.012,.005),new T.MeshStandardMaterial({color:'#4a3020',roughness:.9}));ZW.le.visible=false;scene.add(ZW.le)}
@@ -20,7 +20,7 @@ function zwSchuss(){const L=lehmAkt(),i=lehmStufe();if(D.phase&&epiHieb())return
  zisch(700,2600,.14,.20,0,'bandpass',0);if(ac)knTon('triangle',i?190-i*30:260,90,.16,.35);kick.w=Math.max(kick.w,.01+i*.012);if(rnd()<.4)rufAus('R',[['Aldi Alex, los!'],['Champion Charlie, los!'],['Big Boss Bakin, los!']][i],30)}
 const zwZiel=f=>{const q=f.typ==='rex'?rexNah(f):f.d;return V3(q.x,boden(q.x,q.z)+(f.y||0)+({kompy:.28,raptor:.85,waechter:1.05,rex:1.5}[f.typ]||.9),q.z)};
 function lehmKlatsch(q,n){const r=LEHM[q.i].r;for(let k=0;k<8+q.i*10;k++)funke(q.p.x,Math.max(.05,q.p.y-boden(q.p.x,q.p.z)),q.p.z,rnd(-3,3)-q.v.x*.06,rnd(1,4.5),rnd(-3,3)-q.v.z*.06,rnd(.4,.9),k%3?'#8f5432':'#b87a4a',1,rnd(.02,.03)+r*.55*Math.random(),.25,15);for(let k=0;k<4+q.i*4;k++)teil(q.p.x+rnd(-.2,.2),Math.max(.1,q.p.y-boden(q.p.x,q.p.z)),q.p.z+rnd(-.2,.2),rnd(-.8,.8),rnd(.2,1),rnd(-.8,.8),rnd(.4,.8),'#8a6248',rnd(.15,.3)+r,0);if(n)knall(.5+q.i*.45,'')}
-function zwTreffer(){const a=lehmStufe();D.zw=(D.zw||0)+1;const s=lehmStufe();if(s>a){gross(LEHM[s].n+' ist dran',2.8);S.hell();nachher(.7,()=>s===1?ruf('R','Jetzt kommt Champion Charlie!',5):ruf('R','Jetzt kommt Big Boss Bakin!',5));if(waffe==='zwille')$('waffe').textContent=WAFN(waffe);sichern()}else if(D.zw%5===0)sichern()}
+function zwTreffer(){D.zw=(D.zw||0)+1;if(D.zw%5===0)sichern()}
 function zwFlug(dt){for(let i=ZW.flug.length-1;i>=0;i--){const q=ZW.flug[i];let weg=0;for(let n=0;n<3&&!weg;n++){const h=dt/3;q.t+=h;
    // Der Klumpen zieht ein wenig zum Ziel, damit ein laufender Gegner nicht immer davonkommt
    if(q.z?.an&&q.z.st!=='tot'){const e=zwZiel(q.z).sub(q.p),l=Math.hypot(e.x,e.z),s=Math.hypot(q.v.x,q.v.z);if(l>.3&&(e.x*q.v.x+e.z*q.v.z)>0){const a=Math.min(1,h*7);q.v.x=lerp(q.v.x,e.x/l*s,a);q.v.z=lerp(q.v.z,e.z/l*s,a);q.v.y=lerp(q.v.y,e.y/(l/s)+4*l/s,a)}}
@@ -28,7 +28,7 @@ function zwFlug(dt){for(let i=ZW.flug.length-1;i>=0;i--){const q=ZW.flug[i];let 
    if(EPI.ph==='hand'&&H?.st==='liegt'&&Math.hypot(q.p.x-H.zx,q.p.z-H.zz)<2){handTreffer();lehmKlatsch(q);zwTreffer();weg=1;break}
    for(const f of feinde){if(!f.an||f.st==='tot')continue;const m=zwZiel(f);if(Math.hypot(m.x-q.p.x,m.z-q.p.z)>(f.typ==='rex'?1.1:f.d.r+.12)+LEHM[q.i].r||Math.abs(m.y-q.p.y)>(f.typ==='rex'?2:f.typ==='kompy'?.45:.95))continue;
     const krit=q.krit&&f===q.z&&f.st==='taumel'&&!f.kritisiert;wunde(f,{n:krit?q.n:q.krit?q.n/2.8:q.n,h:q.h,kraft:q.kr,krit,art:'',schwer:q.i>1});lehmKlatsch(q,1);
-    if(LEHM[q.i].um)for(const g of feinde)if(g!==f&&g.an&&g.st!=='tot'&&abst(g.d,q.p)<LEHM[q.i].um)wunde(g,{n:q.n*.45,h:q.h*.5,kraft:q.kr*.7,krit:false,art:'',schwer:true});
+    if(LEHM[q.i].um)for(const g of feinde)if(g!==f&&g.an&&g.st!=='tot'&&abst(g.d,q.p)<LEHM[q.i].um)wunde(g,{n:q.n*.45,h:q.h*.5,kraft:q.kr*.7,krit:false,art:'',schwer:true,lehm:q.i});
     zwTreffer();weg=1;break}
    if(!weg&&(q.p.y<b+LEHM[q.i].r*.6||q.t>2.2||q.t>.12&&q.p.y<b+2.6&&!frei(q.p.x,q.p.z,.05))){lehmKlatsch(q);if(ac&&abst(q.p,roggo)<20)knRausch('lowpass',500,120,.8,.18,.10);weg=1}}
   q.o.position.copy(q.p);q.o.rotation.x+=dt*11;q.o.rotation.z+=dt*7;if(weg){scene.remove(q.o);ZW.flug.splice(i,1)}}}
@@ -59,7 +59,7 @@ const KRAUT=(()=>{const T_=[],fa=(g,f)=>{const c=new T.Color(f),n=g.attributes.p
 waldNeu=(f=>()=>{for(const p of KRAUT)p.weg=0;f()})(waldNeu);
 function lehmWahl(){if(!D.phase||innen||K.kampf)return null;if(!D.flasche&&abst(roggo,LSP)<1.7)return['Im Sand graben',graben];for(const p of KRAUT)if(!p.weg&&abst(p,roggo)<1.35)return['Almkräuter pflücken',()=>{p.weg=1;waldT=0;roggo.spiele('aufheben',{d:.8});S.schwung();for(let i=0;i<12;i++)teil(p.x+rnd(-.2,.2),rnd(.1,.4),p.z+rnd(-.2,.2),rnd(-.8,.8),rnd(.8,2),rnd(-.8,.8),rnd(.4,.8),i%3?'#7ab050':'#fff3d8',rnd(.03,.07),3);gib('kraut',rnd()<.45?3:2)}];return null}
 function graben(){roggo.yaw=roggo.ri=winkel(roggo,LSP);roggo.spiele('aufheben',{d:1.2});for(let i=0;i<4;i++)nachher(i*.22,()=>{S.tapp();for(let k=0;k<12;k++)teil(LSP.x+rnd(-.2,.2),.1,LSP.z+rnd(-.2,.2),rnd(-1.6,1.6),rnd(1,3),rnd(-1.6,1.6),rnd(.4,.8),'#d8bc84',rnd(.06,.18),3)});D.flasche=1;nachher(.9,()=>{S.hell();gross('Eure Almdudler-Flasche',2.8);ruf('R','Unsere Flasche! Die ist immer noch da!',5);D.mat.kraut??=0;gib('kraut',3);sichern()});nachher(3.6,()=>zeig('Mit Almkräutern macht Brutzel dir daraus Almdudler',4))}
-function flascheTick(dt){D.mat.kraut??=0;if(zustand==='kino')return;const da=D.phase>0&&!D.flasche&&!innen;if(da!==FLA.g.visible){FLA.g.visible=HAUF.visible=da;if(da){const b=boden(LSP.x,LSP.z);FLA.voll(1);FLA.g.position.set(LSP.x,b-.13,LSP.z);FLA.g.rotation.set(.16,.4,-.14);HAUF.position.set(LSP.x,b-.02,LSP.z);HAUF.scale.set(.36,.10,.32)}}if(da&&rnd()<dt*1.5&&abst(LSP,roggo)<25)teil(LSP.x+rnd(-.1,.1),.2,LSP.z+rnd(-.1,.1),0,.3,0,1.2,'#d8ffb0',.03,-.1);
+function flascheTick(dt){D.mat.kraut??=0;if(zustand==='kino')return;const da=D.phase>0&&!(EPI.fla>=2)&&D.kap<24&&!innen;if(da!==FLA.g.visible){FLA.g.visible=HAUF.visible=da;if(da){const b=boden(LSP.x,LSP.z);FLA.voll(1);FLA.g.position.set(LSP.x,b-.13,LSP.z);FLA.g.rotation.set(.16,.4,-.14);HAUF.position.set(LSP.x,b-.02,LSP.z);HAUF.scale.set(.36,.10,.32)}}if(da&&rnd()<dt*1.5&&abst(LSP,roggo)<25)teil(LSP.x+rnd(-.1,.1),.2,LSP.z+rnd(-.1,.1),0,.3,0,1.2,'#d8ffb0',.03,-.1);
  if(wirkt('almdudler')&&zustand==='spiel'&&rnd()<dt*(roggo.sp>2?26:7))teil(roggo.x+rnd(-.25,.25),rnd(.2,1),roggo.z+rnd(-.25,.25),0,rnd(.4,1.1),0,rnd(.5,.9),rnd()<.5?'#ffd860':'#fff4c0',rnd(.02,.05),-.4)}
 /* ---------- Chickenburger, einer mit Plastik am Käse ---------- */
 const BURG=(()=>{const folie=new T.MeshPhysicalMaterial({color:'#ffffff',roughness:.06,transparent:true,opacity:.15,side:T.DoubleSide,depthWrite:false,clearcoat:1}),kaese=new T.MeshStandardMaterial({color:'#ffb21c',emissive:'#6a3c00',emissiveIntensity:.8,roughness:.45,side:T.DoubleSide}),
