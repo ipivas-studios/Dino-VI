@@ -482,7 +482,7 @@ Der steht da jetzt mit einer ganz anderen Haltung.
 Schick. Macht gleich mehr her.
 Guck mal, neue Fahne.
 Das ist gut angelegte Glut.
-Lieber einer richtig als fünf halb.
+Schön. Aber einer allein hält das nicht auf.
 Jetzt sieht der auch von hinten gut aus.
 Der wächst mir ans Herz.
 Mehr davon. Mehr von allem.
@@ -651,7 +651,7 @@ Voll wie der Bus um halb acht.`,
 gut:`Siehst du. Ging doch.
 Kurz sitzen. Dann weiter.
 Der Boden wackelt nicht mehr. Schön.
-Sauber. Bau lieber einen gut aus als fünf halb.
+Sauber. Und jetzt noch was anderes daneben.
 Riecht nach Fett und Schwarzpulver. Wie früher an Silvester.
 Ruhe. Hört ihr das? Nichts. Herrlich.
 Eine Welle weniger im Leben.
@@ -693,11 +693,11 @@ Die haben die Pommes nicht mal gerochen.
 Alle abgefangen. Alle.
 So gewinnt man. Langweilig. Wunderbar langweilig.`,
 turmart:`Der nächste Turm derselben Sorte kostet mehr. Misch lieber durch.
-Zehnmal dasselbe wird teuer. Lieber einen richtig groß machen.
-Lieber drei große Türme als zwölf kleine.
+Zehnmal dasselbe wird teuer. Misch die Sorten.
+Drei große Türme reichen nicht. Du brauchst von allem was.
 Glut ist jetzt knapp. Überleg dir jeden Turm zweimal.
 Noch einer davon? Der Preis steigt mit jedem.
-Ausbauen ist billiger als Zustellen. Meistens.`,
+Die obersten Stufen sind teuer. Erst breit bauen, dann hoch.`,
 kassette:`Abseits vom Weg blinkt manchmal was Türkises. Lauf ruhig mal hin.
 Hier liegt noch eine Kassette. Ich sag nicht, wo.
 Türkis leuchtet hier sonst nichts. Nur so als Hinweis.
@@ -723,7 +723,7 @@ Schau dir an, wo sie durchkamen. Da baust du als Erstes.
 Andere Türme, andere Kurve, neues Glück.
 Leerer Eimer, voller Kopf. Morgen klappt es.
 In der Werkbank liegen vielleicht noch Sterne. Guck mal nach.
-Weniger bauen, dafür größer. Das ist kein Spruch, das ist Mathe.
+Verschiedene Türme bauen. Das ist kein Spruch, das ist Mathe.
 Ich hab das kommen sehen. Ich seh ja alles kommen. Tut trotzdem weh.
 Kurz ärgern. So. Reicht. Nochmal.
 Jetzt weißt du, was in Welle zehn kommt. Das ist ein Vorteil.

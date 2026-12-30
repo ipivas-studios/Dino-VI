@@ -26,7 +26,7 @@ export const TURM={
   {n:'Ladung',st:[['Mehr Pulver',150,{d:1.7,breit:1.2}],['Dicke Rakete',350,{d:1.6,breit:1.2}],['Doppelrakete',980,{d:2.1}],['Die vom Großmarkt',2800,{d:2.3,breit:1.35}]]},
   {n:'Schiene',st:[['Lange Schiene',120,{w:4}],['Schnelle Lunte',310,{l:.7}],['Rückstoß',900,{schub:4}],['Dauerqualm',2300,{l:.7,schub:1.5,lahm:1.4}]]}]},
  lehm:{name:'Lehm-Turm',kurz:'Lehm',ab:0,preis:200,was:'Rollt einen Klumpen ein Stück den Weg zurück. Gut gegen Große, an vielen Kleinen zerbricht er. Erst Aldi Alex, dann Champion Charlie, dann Big Boss Bakin.',b:{wen:5,weit:13,lade:4.6,r:.8,dmg:62,lauf:13,halt:16,v:9,plus:1.35,n:'Aldi Alex'},weg:[
-  {n:'Klumpen',ab:[0,3],st:[['Champion Charlie',520,{fest:{r:1.15,dmg:210,lauf:18,halt:32,v:9.5,plus:1.8,lade:5.6,weit:15,n:'Champion Charlie'}}],['Big Boss Bakin',2600,{fest:{r:1.8,dmg:640,lauf:32,halt:110,v:10,plus:2.6,lade:11,weit:18,n:'Big Boss Bakin'}}]]},
+  {n:'Klumpen',ab:[0,3],st:[['Champion Charlie',520,{fest:{r:1.15,dmg:210,lauf:18,halt:32,v:9.5,plus:1.8,lade:5.6,weit:15,n:'Champion Charlie'}}],['Big Boss Bakin',3600,{fest:{r:1.8,dmg:460,lauf:28,halt:75,v:10,plus:2.6,lade:11,weit:18,n:'Big Boss Bakin'}}]]},
   {n:'Förderband',st:[['Öl',220,{l:.8}],['Zweites Band',480,{l:.75}]]}]},
  fritte:{name:'Fritteuse',ab:1,preis:180,was:'Heißes Fett. Kurze Reichweite, aber alles brennt. Hält im Schnee die Nachbarn warm.',b:{wen:1,weit:10.5,lade:.1,dmg:1.9,brennt:1.2,kegel:.84},weg:[
   {n:'Hitze',st:[['Heißeres Fett',170,{d:1.7}],['Kochendes Fett',390,{d:1.7,brennt:1}],['Blaue Flamme',1050,{d:2.1,brennt:2}],['Drachenpfanne',2900,{d:2.1,brennt:2}]]},
@@ -53,6 +53,8 @@ export const TURM={
   {n:'Feld',st:[['Mehr Wicklungen',300,{zug:4}],['Eisenkern',640,{zug:5,d:2}],['Dauermagnet',1500,{l:.7}],['Alles auf Anfang',4000,{zug:14,d:2}]]},
   {n:'Reichweite',st:[['Breiter Spalt',240,{w:2.5}],['Zweiter Kopf',560,{l:.78}],['Übersprechen',1400,{w:4,lahm:1.5}],['Löschsicherung',3600,{w:5,d:3}]]}]},
  bude:{name:'Pommesbude',kurz:'Bude',ab:0,preis:320,dorf:1,was:'Verdient nach jeder Welle 80 Glut. Lohnt sich früh.',b:{wen:0,weit:3,geld:80},weg:[{n:'Umsatz',st:[['Mit Käse',360,{geld:95}],['Chickenburger',880,{geld:210}]]}]}};
+// Die oberen beiden Stufen: teuer, und nur noch ein Schritt statt eines Sprungs. Sonst gewinnt ein einziger voller Turm allein.
+for(const k in TURM)if(k!=='bude'&&k!=='lehm')for(const W of TURM[k].weg)for(const i of[2,3]){const u=W.st[i],x=u[2],f=i===3?.45:.55;u[1]=Math.round(u[1]*(i===3?1.7:1.35)/10)*10;if(x.d)x.d=1+(x.d-1)*f;if(x.l)x.l=1-(1-x.l)*(i===3?.55:.7);if(x.schuss>1)x.schuss=Math.ceil(x.schuss/2);if(x.sprung>4)x.sprung=4}
 {let i=1;for(const k in TURM)TURM[k].taste='1234567890ßb'[i++-1]}
 // Werkbank: Sterne aus der Kampagne kaufen dauerhafte Verbesserungen, je 3 Stufen
 export const WERK={kasse:{name:'Sparschwein',was:'12 % mehr Start-Glut'},topf:{name:'Großer Topf',was:'100 Pommes mehr'}};
@@ -66,7 +68,7 @@ const STUFE=[0];for(let i=1;i<10;i++)STUFE.push(Math.round(45*(1.75**i-1)/.75));
 export const levelVon=xp=>{let l=0;while(l<9&&xp>=STUFE[l+1])l++;return l};
 export const xpBis=l=>l>=9?null:[STUFE[l],STUFE[l+1]];
 // Fertige Werte eines Turms aus Grundwerten, beiden Wegen, Level und Werkbank
-export function werte(art,a,b,lv=0,mei=0){const T=TURM[art],s={...T.b};[a,b].forEach((n,w)=>{for(let i=0;i<n;i++){const u=T.weg[w].st[i][2];if(u.fest){const l=s.lade/T.b.lade;Object.assign(s,u.fest);s.lade*=l}if(u.d)s.dmg*=u.d;if(u.l)s.lade*=u.l;if(u.w)s.weit+=u.w;if(u.r)s.r*=u.r;if(u.breit)s.breit*=u.breit;if(u.schub)s.schub*=u.schub;for(const k of['schuss','brennt','kegel','geld','sek','sprung','frost','zug'])if(u[k])s[k]=(s[k]||0)+u[k];for(const k of['rakete','lahm','wen','brand'])if(u[k])s[k]=u[k]}});s.weit*=.8;if(s.dmg)s.dmg*=(1+.07*lv)*(1+.12*mei);s.weit+=lv>=3?1:0;s.weit+=lv>=6?1:0;return s}
+export function werte(art,a,b,lv=0,mei=0){const T=TURM[art],s={...T.b};[a,b].forEach((n,w)=>{for(let i=0;i<n;i++){const u=T.weg[w].st[i][2];if(u.fest){const l=s.lade/T.b.lade;Object.assign(s,u.fest);s.lade*=l}if(u.d)s.dmg*=u.d;if(u.l)s.lade*=u.l;if(u.w)s.weit+=u.w;if(u.r)s.r*=u.r;if(u.breit)s.breit*=u.breit;if(u.schub)s.schub*=u.schub;for(const k of['schuss','brennt','kegel','geld','sek','sprung','frost','zug'])if(u[k])s[k]=(s[k]||0)+u[k];for(const k of['rakete','lahm','wen','brand'])if(u[k])s[k]=u[k]}});s.weit*=.8;if(s.dmg)s.dmg*=(1+.04*lv)*(1+.12*mei);s.weit+=lv>=3?1:0;s.weit+=lv>=6?1:0;return s}
 export const HELD={
  roggo:{name:'Roggo',weit:15,takt:.7,tempo:9.2,was:'Türme in seiner Nähe schießen 25 % schneller.',f:[['Dicker Klumpen',18,'Ein riesiger Klumpen auf eine Stelle.'],['Klumpenhagel',26,'Eine Reihe Klumpen nach vorn.'],['Alles auf einmal',75,'36 Klumpen auf den ganzen Schwarm.']]},
  queue:{name:'Dr Queue',weit:14,takt:.85,tempo:8.6,was:'Türme in seiner Nähe machen 25 % mehr Schaden.',f:[['Französische Revolution',20,'26 Raketen auf eine Stelle.'],['Lauffeuer',28,'Raketen in alle Richtungen, wirft die Dinos zurück.'],['Silvester',80,'60 Raketen auf den ganzen Schwarm.']]},
@@ -98,7 +100,8 @@ export class Spiel{
  welleVon(w){const L=this.wellen;if(w<=L.length)return L[w-1];const k=1+(w-L.length)*.2,b=L.at(-1);return{dauer:64,z:b.z.map(([a,n])=>[a,Math.round(ART[a].boss?n+(w-L.length)*.5:n*k)])}}
  // So viel Glut gibt es höchstens für die Dinos einer Welle
  budget(w){return(270+85*Math.min(11,this.kap))*(1+.5*(w-1))}
- zaeh(w=this.welle||1){return this.K.zaeh*(1+.1*(w-1)+.02*(w-1)**2.2)}
+ // Zähigkeit je Welle: die ersten beiden zum Reinkommen, ab der dritten wird es ernst
+ zaeh(w=this.welle||1){const z=this.K.zaeh;return w<=z.length?z[Math.max(0,w-1)]:z.at(-1)*1.16**(w-z.length)}
  r(){let t=this.saat+=0x6D2B79F5;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}
  mei(k){return Math.max(0,Math.min(3,this.werk[k]|0))}
  neu(){this.saat=1;this.tick=0;this.wolken=[];this.fern=false;this.spieler=1;this.n=0;this.t=0;this.welle=0;this.laeuft=false;this.pommes=this.pommesMax=500+100*this.mei('topf');this.glut=Math.round(this.K.glut*(1+.12*this.mei('kasse')));this.tuerme=[];this.flug=[];this.klumpen=[];this.spaeter=[];this.male=[];this.kills=0;this.killArt=new Array(NA).fill(0);this.gefr=0;this.boss=null;this.phase=0;this.sturm=0;this.sturmCd=16;this.cd={regen:0,ritt:0,almdudler:0};this.dudler=0;this.schwach=0;this.ritt=null;this.offen=null;this.ende=null;this.id=1;this.helden={};this.frieden=false;this.V.fill(0)}

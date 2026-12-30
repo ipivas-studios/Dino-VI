@@ -2,7 +2,7 @@
 export function tipp(S,{TURM,ART,held,online}){const w=S.welleVon(S.welle+1),h={};for(const[a,n]of w.z)h[ART[a].k]=n;const n=a=>S.tuerme.filter(t=>t.art===a).length,L=[],T=(p,k,t)=>L.push([p,k,t]),da=a=>S.darf(a),luft=S.tuerme.filter(t=>t.s.wen&2).length,welt=S.K.welt;
  if(held&&held.an===2)T(99,'liegt','Liegen bleiben. Ist nicht schlimm. Gleich stehst du wieder am Stübchen.');
  if(held&&held.hp<35&&held.an!==2)T(97,'leben','Lauf ein Stück weg. Wenn dich keiner beißt, heilt das von allein.');
- {const z={};for(const x of S.tuerme)z[x.art]=(z[x.art]||0)+1;if(Object.values(z).some(x=>x>=4))T(56,'gleiche','Jeder weitere Turm derselben Art kostet mehr. Bau lieber einen groß aus, oder misch die Sorten.')}
+ {const z={};for(const x of S.tuerme)z[x.art]=(z[x.art]||0)+1;if(Object.values(z).some(x=>x>=4))T(56,'gleiche','Jeder weitere Turm derselben Art kostet mehr. Misch die Sorten, dann kommt weniger durch.')}
  if(!S.laeuft){
   if(!S.tuerme.some(t=>!TURM[t.art].dorf))T(95,'leer','Stell erst einen Zwillenturm oder einen Lehm-Turm an eine Kurve. Rechts anklicken, dann neben den Weg. Danach die Welle starten. Andersrum hab ich probiert.');
   if((h.f||h.v||h.S)&&luft<2)T(94,'luft',da('luft')?'Gleich kommt was von oben. Krähennest bauen, zwischen Himmel und Stübchen. Oder eine Raketenrampe, die trifft auch oben.':'Gleich fliegt was. Die Raketenrampe trifft nach oben, und der Zwillenturm mit „Blick nach oben“ auch.');
@@ -18,7 +18,7 @@ export function tipp(S,{TURM,ART,held,online}){const w=S.welleVon(S.welle+1),h={
   if(n('bude')<1&&S.welle>=1&&S.welle<S.letzte-3&&S.glut>=320)T(64,'bude','Bau eine Pommesbude. Kostet heute, zahlt nach jeder Welle. So machen das alle, die am Ende noch stehen.');
   if(S.welle===1&&S.tuerme.some(t=>t.a+t.b===0))T(63,'wege','Klick mal auf einen Turm. Zwei Wege zum Ausbauen, aber nur einer geht bis ganz oben. Such dir vorher aus, welcher.');
   if(S.glut>1100+S.welle*200)T(52,'viel','So viel Glut, und du sitzt drauf. Wird dir da nicht warm?');
-  if(S.tuerme.length>9&&!S.tuerme.some(t=>Math.max(t.a,t.b)>2))T(54,'breit','Viele kleine Türme. Ein großer an der richtigen Kurve ist mehr wert als fünf halbe.');
+  if(S.tuerme.length>9&&!S.tuerme.some(t=>Math.max(t.a,t.b)>2))T(54,'breit','Jetzt stehen genug. Fang an, die an den Kurven auszubauen.');
   if(online)T(30,'zuviert','Zu mehreren kommen zähere Dinos. Teilt euch auf: einer vorne, einer am Stübchen.');
  }else{
   if(S.pommes<S.pommesMax*.3)T(94,'pommes','Hinten brennt’s. Lauf selber zum Stübchen und stell dich davor.');
