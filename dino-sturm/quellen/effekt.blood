@@ -1,0 +1,207 @@
+/// Alles, was nur schön aussieht: Teilchen und Lichtblitze.
+///
+/// Trennung von der Spiellogik: Dieses Modul sieht den Schwarm nie. Was es über die Welt wissen
+/// muss (Bodenhöhe, Wind), holt es sich über den Service [[Buehne]]; Exporte stellen `Buehne.Wald`
+/// bereit, Tests `Buehne.Flach`. Umgekehrt braucht `schwarm` keinen einzigen Effekt.
+namespace effekt
+
+pub service Buehne {
+    /// Höhe, auf der ein Teilchen aufprallt.
+    fn boden(x: f32, z: f32) -> f32;
+    /// Wind in x- und z-Richtung zur Zeit t.
+    fn wind(t: f32, x: f32, z: f32) -> (f32, f32);
+}
+
+pub layer Buehne.Wald: Buehne {
+    fn boden(_x: f32, _z: f32) -> f32 { 0.06 }
+    fn wind(t: f32, x: f32, z: f32) -> (f32, f32) {
+        let a = (t * 0.31 + x * 0.045).sin() + (t * 0.83 + z * 0.09).sin() * 0.4
+        (0.55 + a * 0.5, (t * 0.27 + z * 0.05).sin() * 0.45)
+    }
+}
+
+pub layer Buehne.Flach: Buehne {
+    fn boden(_x: f32, _z: f32) -> f32 { 0.0 }
+    fn wind(_t: f32, _x: f32, _z: f32) -> (f32, f32) { (0.0, 0.0) }
+}
+
+@derive(std.SoA)
+pub struct Teilchen {
+    pub x: f32
+    pub y: f32
+    pub z: f32
+    pub vx: f32
+    pub vy: f32
+    pub vz: f32
+    pub groesse: f32
+    pub wachstum: f32
+    pub leben: f32
+    pub dauer: f32
+    pub dreh: f32
+    pub drall: f32
+    pub saat: f32
+    pub art: f32
+    pub schwere: f32
+    pub reibung: f32
+    /// Wie stark der Wind mitnimmt (Rauch, Asche) und wie lang der Schweif gezogen wird.
+    pub wind: f32
+    pub schweif: f32
+}
+
+@derive(Copy, std.SoA)
+pub struct Blitz {
+    pub x: f32
+    pub z: f32
+    pub radius: f32
+    pub rot: f32
+    pub gruen: f32
+    pub blau: f32
+    pub alter: f32
+    pub dauer: f32
+}
+
+pub struct Pool {
+    pub teil: Teilchen.SoA
+    pub blitz: Blitz.SoA
+    pub kap: u64
+}
+
+pub const TF: u64 = 18
+pub const AUS: u64 = 12
+
+pub fn Pool.neu(kap: u64) -> Pool {
+    Pool { teil: Teilchen.SoA.with_capacity(kap), blitz: Blitz.SoA.with_capacity(256), kap }
+}
+
+/// Neue Teilchen aus einem flachen Puffer (18 Zahlen je Teilchen). Ist der Pool voll, fällt der Rest weg.
+pub fn Pool.streuen(mut p: Pool, daten: [f32], n: u64) {
+    for i: u64 in 0..n {
+        if p.teil.len() >= p.kap { return }
+        let o = i * TF
+        p.teil.push(Teilchen {
+            x: daten[o], y: daten[o + 1], z: daten[o + 2],
+            vx: daten[o + 3], vy: daten[o + 4], vz: daten[o + 5],
+            groesse: daten[o + 6], wachstum: daten[o + 7], leben: 0.0, dauer: std.f32.max(0.01, daten[o + 9]),
+            dreh: daten[o + 10], drall: daten[o + 11], saat: daten[o + 12], art: daten[o + 13],
+            schwere: daten[o + 14], reibung: daten[o + 15], wind: daten[o + 16], schweif: daten[o + 17],
+        })
+    }
+}
+
+/// Bewegung: Schwerkraft, Luftwiderstand, Wind, Abprallen. Abgelaufene Teilchen werden ohne
+/// Lücke ersetzt (swap_remove), es wird nichts neu angelegt.
+pub fn Pool.bewegen(mut p: Pool, dt: f32, t: f32) needs { Buehne } {
+    let i: u64 = 0
+    while i < p.teil.len() {
+        let tot = p.teil.leben[i] + dt >= p.teil.dauer[i]
+        if tot { let _ = p.teil.swap_remove(i) ?? { return } } else { i += 1 }
+    }
+    let n = p.teil.len()
+    let v = p.teil.view_of_mut()
+    for i: u64 in 0..n {
+        v.leben[i] += dt
+        let r = std.f32.max(0.0, 1.0 - dt * v.reibung[i])
+        let w = v.wind[i]
+        if w > 0.0 {
+            let (wx, wz) = Buehne.wind(t, v.x[i], v.z[i])
+            v.vx[i] += (wx * w - v.vx[i] * 0.4) * dt
+            v.vz[i] += (wz * w - v.vz[i] * 0.4) * dt
+        }
+        v.vx[i] *= r
+        v.vz[i] *= r
+        v.vy[i] = v.vy[i] * r - v.schwere[i] * dt
+        v.x[i] += v.vx[i] * dt
+        v.y[i] += v.vy[i] * dt
+        v.z[i] += v.vz[i] * dt
+        v.dreh[i] += v.drall[i] * dt
+        if v.schwere[i] > 0.0 {
+            let b = Buehne.boden(v.x[i], v.z[i])
+            if v.y[i] < b {
+                v.y[i] = b
+                v.vy[i] = 0.0 - v.vy[i] * 0.36
+                v.vx[i] *= 0.7
+                v.vz[i] *= 0.7
+            }
+        }
+    }
+}
+
+/// Schreibt die Instanzdaten: x y z größe | drehung alter saat art | vx vy vz schweif
+pub fn Pool.packen(p: Pool, mut aus: [f32]) -> u64 {
+    let v = p.teil.view_of()
+    let n = p.teil.len()
+    for i: u64 in 0..n {
+        let o = i * AUS
+        let k = v.leben[i] / v.dauer[i]
+        aus[o] = v.x[i]
+        aus[o + 1] = v.y[i]
+        aus[o + 2] = v.z[i]
+        aus[o + 3] = v.groesse[i] * (1.0 + v.wachstum[i] * (1.0 - (1.0 - k) * (1.0 - k)))
+        aus[o + 4] = v.dreh[i]
+        aus[o + 5] = k
+        aus[o + 6] = v.saat[i]
+        aus[o + 7] = v.art[i]
+        aus[o + 8] = v.vx[i]
+        aus[o + 9] = v.vy[i]
+        aus[o + 10] = v.vz[i]
+        aus[o + 11] = v.schweif[i]
+    }
+    n
+}
+
+pub fn Pool.blitzen(mut p: Pool, b: Blitz) { if p.blitz.len() < 250 { p.blitz.push(b) } }
+
+/// Lichtblitze altern und als x z radius rot grün blau ausgeben.
+pub fn Pool.leuchten(mut p: Pool, dt: f32, mut aus: [f32]) -> u64 {
+    let i: u64 = 0
+    while i < p.blitz.len() {
+        if p.blitz.alter[i] + dt >= p.blitz.dauer[i] { let _ = p.blitz.swap_remove(i) ?? { return 0 } } else { i += 1 }
+    }
+    let n = p.blitz.len()
+    let v = p.blitz.view_of_mut()
+    for i: u64 in 0..n {
+        v.alter[i] += dt
+        let k = 1.0 - v.alter[i] / v.dauer[i]
+        let o = i * 6
+        aus[o] = v.x[i]
+        aus[o + 1] = v.z[i]
+        aus[o + 2] = v.radius[i]
+        aus[o + 3] = v.rot[i] * k * k
+        aus[o + 4] = v.gruen[i] * k * k
+        aus[o + 5] = v.blau[i] * k * k
+    }
+    n
+}
+
+// ── Browser-Seite: der Pool liegt hinter einer Nummer, die JavaScript nur durchreicht ──
+
+@export("fx_neu")
+pub fn fx_neu(kap: u32) -> u64 { std.hot.try_box_new(Pool.neu(kap.to_u64())).ok() ?? 0 }
+
+@export("fx_streuen")
+pub fn fx_streuen(h: u64, daten: [f32], n: u32) { let _ = std.hot.try_with_box_mut<Pool, ()>(h, { mut p => p.streuen(daten, n.to_u64()) }) }
+
+@export("fx_blitz")
+pub fn fx_blitz(h: u64, x: f32, z: f32, radius: f32, rot: f32, gruen: f32, blau: f32, dauer: f32) {
+    let _ = std.hot.try_with_box_mut<Pool, ()>(h, { mut p => p.blitzen(Blitz { x, z, radius, rot, gruen, blau, alter: 0.0, dauer }) })
+}
+
+@export("fx_schritt")
+pub fn fx_schritt(h: u64, dt: f32, t: f32, mut aus: [f32]) -> u32 {
+    let .Some(p) = std.hot.try_box_take<Pool>(h) else { return 0 }
+    if dt > 0.0 { provide { Buehne.Wald } { p.bewegen(dt, t) } }
+    let n = p.packen(mut aus)
+    let _ = std.hot.try_box_put<Pool>(h, move p)
+    n.to_u32()
+}
+
+@export("fx_leuchten")
+pub fn fx_leuchten(h: u64, dt: f32, mut aus: [f32]) -> u32 {
+    let .Some(p) = std.hot.try_box_take<Pool>(h) else { return 0 }
+    let n = p.leuchten(dt, mut aus)
+    let _ = std.hot.try_box_put<Pool>(h, move p)
+    n.to_u32()
+}
+
+@export("fx_leeren")
+pub fn fx_leeren(h: u64) { let _ = std.hot.try_with_box_mut<Pool, ()>(h, { mut p => { p.teil.clear(); p.blitz.clear() } }) }

@@ -1,0 +1,52 @@
+namespace effekt
+
+priv fn probe(y: f32, vy: f32, dauer: f32, schwere: f32) -> [f32; 18] {
+    [0.0, y, 0.0, 1.0, vy, 0.0, 1.0, 1.0, 0.0, dauer, 0.0, 0.0, 0.5, 2.0, schwere, 0.0, 0.0, 0.0]
+}
+
+test "Teilchen fallen, prallen ab und verschwinden am Lebensende" {
+    provide { Buehne.Flach } {
+        let p = Pool.neu(8)
+        p.streuen(probe(1.0, 0.0, 1.0, 10.0), 1)
+        let tief: f32 = 9.0
+        for _i: u64 in 0..50 {
+            p.bewegen(0.01, 0.0)
+            if p.teil.len() > 0 { tief = std.f32.min(tief, p.teil.y[0]) }
+        }
+        assert p.teil.len() == 1
+        assert tief >= 0.0
+        for _i: u64 in 0..60 { p.bewegen(0.01, 0.0) }
+        assert p.teil.len() == 0
+    }
+}
+
+test "der Pool wächst nie über seine Größe" {
+    let p = Pool.neu(4)
+    for _i: u64 in 0..20 { p.streuen(probe(1.0, 0.0, 1.0, 0.0), 1) }
+    assert p.teil.len() == 4
+}
+
+test "gepackte Daten: Größe wächst über die Lebenszeit" {
+    provide { Buehne.Flach } {
+        let p = Pool.neu(4)
+        p.streuen(probe(1.0, 0.0, 1.0, 0.0), 1)
+        let aus: [f32; 48] = [0.0; 48]
+        assert p.packen(mut aus) == 1
+        let klein = aus[3]
+        for _i: u64 in 0..50 { p.bewegen(0.01, 0.0) }
+        assert p.packen(mut aus) == 1
+        assert aus[3] > klein
+        assert aus[5] > 0.4 && aus[5] < 0.6
+    }
+}
+
+test "Blitze werden dunkler und gehen aus" {
+    let p = Pool.neu(4)
+    p.blitzen(Blitz { x: 0.0, z: 0.0, radius: 5.0, rot: 1.0, gruen: 1.0, blau: 1.0, alter: 0.0, dauer: 0.5 })
+    let aus: [f32; 12] = [0.0; 12]
+    assert p.leuchten(0.1, mut aus) == 1
+    let hell = aus[3]
+    assert p.leuchten(0.2, mut aus) == 1
+    assert aus[3] < hell
+    assert p.leuchten(0.3, mut aus) == 0
+}

@@ -1,0 +1,68 @@
+namespace schwarm
+
+const TAB: [f32; 64] = [1.0; 64]
+
+test "ein Knall besiegt, wer nah genug steht" {
+    let e: [f32; 32] = [0.0; 32]
+    e[6] = 10.0
+    e[16] = 30.0
+    e[22] = 10.0
+    let ev: [f32; 32] = [0.0; 32]
+    assert td_knall(mut e, 2, 0.5, 0.0, 3.0, 50.0, 5.0, 1, TAB, mut ev) == 1
+    assert e[11] > 0.0 && e[27] == 0.0
+    assert ev[0] == 1.0
+}
+
+test "Flieger trifft nur, was nach oben schießt" {
+    let e: [f32; 16] = [0.0; 16]
+    e[6] = 10.0
+    e[7] = 4.0
+    let ev: [f32; 32] = [0.0; 32]
+    assert td_knall(mut e, 1, 0.0, 0.0, 3.0, 50.0, 5.0, 1, TAB, mut ev) == 0
+    assert td_knall(mut e, 1, 0.0, 0.0, 3.0, 50.0, 5.0, 3, TAB, mut ev) == 1
+}
+
+test "ein Echo steht genau einmal wieder auf" {
+    let e: [f32; 16] = [0.0; 16]
+    e[5] = 20.0
+    e[6] = 20.0
+    e[7] = 14.0
+    let ev: [f32; 32] = [0.0; 32]
+    let _a = td_knall(mut e, 1, 0.0, 0.0, 3.0, 90.0, 5.0, 1, TAB, mut ev)
+    assert e[11] == 0.0 && e[6] == 10.0
+    let _b = td_knall(mut e, 1, 0.0, 0.0, 3.0, 90.0, 5.0, 1, TAB, mut ev)
+    assert e[11] > 0.0 && ev[14] == 1.0
+}
+
+test "Frost friert ein und taut nicht durch Nebel" {
+    let e: [f32; 16] = [0.0; 16]
+    e[6] = 100.0
+    e[7] = 12.0
+    let ev: [f32; 32] = [0.0; 32]
+    assert td_nebel(mut e, 1, 0.0, 0.0, 3.0, 1.0, 5.0, 2.0, 1, TAB, mut ev) == 1
+    assert e[10] == -2.0 && e[6] == 85.0
+}
+
+test "der Blitz springt weiter und trifft keinen doppelt" {
+    let e: [f32; 48] = [0.0; 48]
+    e[6] = 500.0
+    e[16] = 2.0
+    e[22] = 500.0
+    e[32] = 90.0
+    e[38] = 500.0
+    let ev: [f32; 32] = [0.0; 32]
+    let aus: [f32; 30] = [0.0; 30]
+    assert td_blitz(mut e, 3, 0, 9, 5.0, 10.0, TAB, mut ev, mut aus) == 2
+    assert e[38] == 500.0
+}
+
+test "das Ziel ist der Dino, der am weitesten vorn ist" {
+    let e: [f32; 32] = [0.0; 32]
+    e[6] = 1.0
+    e[15] = 80.0
+    e[16] = 2.0
+    e[22] = 1.0
+    e[31] = 20.0
+    assert td_ziel(e, 2, 0.0, 0.0, 10.0, 0, 1) == 1
+    assert td_ziel(e, 2, 50.0, 0.0, 5.0, 0, 1) == LEER
+}
