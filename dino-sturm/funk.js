@@ -1,6 +1,6 @@
 // Ersatzweg für Netze, die Direktverbindungen sperren: Nachrichten laufen über öffentliche MQTT-Vermittler (WebSocket).
 // Thema und Schlüssel werden aus dem Raumcode berechnet, der Inhalt ist verschlüsselt. Übertragen wird nur Spielstand.
-export const ORTE=window.__funk||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],TE=new TextEncoder(),TD=new TextDecoder();
+export const ORTE=window.__funk||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],TE=new TextEncoder(),TD=new TextDecoder();
 const text=s=>{const b=TE.encode(s);return[b.length>>8,b.length&255,...b]};
 const paket=(art,...teile)=>{let n=0;for(const t of teile)n+=t.length;const k=[art];let r=n;do{let b=r%128;r=r/128|0;if(r)b|=128;k.push(b)}while(r);const o=new Uint8Array(k.length+n);o.set(k);let i=k.length;for(const t of teile){o.set(t,i);i+=t.length}return o};
 const schluessel=async code=>{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',TE.encode('dino-sturm-brutzel:'+code)));return{thema:'dsb/'+[...h.slice(16,28)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',h.slice(0,16),'AES-GCM',false,['encrypt','decrypt'])}};
