@@ -5,14 +5,14 @@
 const q=new URLSearchParams(location.search),o=document.getElementById('o'),rolle=q.get('rolle');
 if(!rolle){ // Übersicht: ein Gastgeber und drei Gäste in eigenen Rahmen
  for(const[n,w]of[['Normal','normal'],['Nur Weiterleitung (wie im Handynetz)','relay'],['Ersatzweg','ersatz']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>location.search='?weg='+w;document.getElementById('k').append(b)}
- const weg=q.get('weg');if(weg){const code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'abcdefghjkmpqrstuvwxyz23456789'[x%30]).join('')+(weg==='ersatz'?'n':''),Z={},H={};
+ const weg=q.get('weg');if(weg){const code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'abcdefghjkmpqrstuvwxyz23456789'[x%30]).join(''),Z={},H={};
   const auf=r=>{const f=document.createElement('iframe');f.src=`?rolle=${r}&weg=${weg}&code=${code}`;document.body.append(f)};auf('host');
   addEventListener('message',e=>{if(e.origin!==location.origin||!e.data?.r)return;const d=e.data;if(d.r==='host'&&d.offen&&!Z.host?.offen)for(const g of['gast1','gast2','gast3'])auf(g);Z[d.r]={...Z[d.r],...d};if(d.h)(H[d.h[0]]??={})[d.r]=d.h[1];
    let gl=0,un=[];for(const t in H){const v=Object.values(H[t]);if(H[t].host!==undefined&&v.length>1)v.every(x=>x===v[0])?gl++:un.push(t+' '+JSON.stringify(H[t]))}
    o.textContent=`Weg: ${weg}\n`+Object.values(Z).map(z=>`${z.r}: ${z.t}${z.v?'\n   '+z.v:''}${z.s?'\n   '+z.s:''}`).join('\n')+`\nVergleichspunkte gleich: ${gl}, ungleich: ${un.length} ${un.slice(0,3).join(' ')}`})}
 }else{
  const weg=q.get('weg'),host=rolle==='host',melde=d=>parent.postMessage({r:rolle,...d},location.origin),t0=performance.now(),sek=()=>((performance.now()-t0)/1000).toFixed(1)+' s';
- if(weg==='relay')window.__peerServer={config:{iceServers:[{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceTransportPolicy:'relay'}};
+ if(weg==='relay')window.__peerServer={config:{iceServers:[{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}],iceTransportPolicy:'relay'}};if(weg==='ersatz'&&!host)window.__peerServer={host:'gibtsnicht.invalid'};
  try{const L=await import('./logik.js'),{Netz}=await import('./netz.js'),{instance}=await WebAssembly.instantiate(await(await fetch('schwarm.wasm')).arrayBuffer(),{});
   const S=new L.Spiel(instance.exports);S.karte(3);S.neu();S.grenze=5000;if(!host)S.fern=true;let wann='',N=new Netz(S,(e,a)=>{if(e==='schnapp')wann=' (Spielstand nach '+sek()+')';if(e==='weg'||e==='hostweg')melde({t:'Verbindung weg: '+e+' '+a})});N.held=['roggo','queue','brutzel','klengbert'][host?0:+rolle.at(-1)];
   melde({t:'verbindet …'});await N.rein(q.get('code'),host?'host':'gast');melde({t:'verbunden nach '+sek(),offen:1});if(host){S.glut=9000;S.neu&&N.schnappe('neu',1)}
@@ -23,7 +23,7 @@ if(!rolle){ // Übersicht: ein Gastgeber und drei Gäste in eigenen Rahmen
    N.pos=[Math.sin(t/900)*20,Math.cos(t/900)*12,0,1,100];N.dran=true;N.sende();N.wache();bz+=e;
    if(N.anzahl()===4&&bz>3){bz=0;const nr=host?0:+rolle.at(-1);if(!S.laeuft&&S.welle<3&&nr===1+S.welle%3)N.befehl('start');else{const s=L.wegBei(15+Math.random()*(L.WEG.lang-30)),d=(Math.random()<.5?-1:1)*6,a=['zwille','rampe','lehm'][Math.random()*3|0];const x=s.x-s.dz*d,z=s.z+s.dx*d;if(S.platz(x,z,a)&&S.tuerme.length<14)N.befehl('baue',a,x,z)}}
    if((w+=e)>1){w=0;melde({s:`Welle ${S.welle}${S.laeuft?' läuft':''}, ${S.n} Dinos, ${S.tuerme.length} Türme, ${S.kills} erledigt, Mitspieler ${[...N.leute.values()].map(m=>m.held).join(', ')||'keine'}${wann}`});
-    for(const c of N.R?.C?.values?.()||[])c.peerConnection?.getStats().then(R=>{let p;R.forEach(x=>{if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')p=x});if(!p)return;const a=R.get(p.localCandidateId),b=R.get(p.remoteCandidateId);melde({v:`Weg ${a?.candidateType} <-> ${b?.candidateType}, Umlauf ${Math.round(p.currentRoundTripTime*1000)} ms, gesendet ${Math.round(p.bytesSent/1000)} KB`})})}}
+    for(const c of N.R?.C?.values?.()||[])if(c.W)melde({v:'Ersatzweg über '+(c.url||'Vermittler')});else c.peerConnection?.getStats().then(R=>{let p;R.forEach(x=>{if(x.type==='candidate-pair'&&x.nominated&&x.state==='succeeded')p=x});if(!p)return;const a=R.get(p.localCandidateId),b=R.get(p.remoteCandidateId);melde({v:`Weg ${a?.candidateType} <-> ${b?.candidateType}, Umlauf ${Math.round(p.currentRoundTripTime*1000)} ms, gesendet ${Math.round(p.bytesSent/1000)} KB`})})}}
  }catch(e){melde({t:'FEHLER nach '+sek()+': '+(e.type||'')+' '+(e.message||e)})}
 }
 </script></body></html>

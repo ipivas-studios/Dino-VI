@@ -10,7 +10,7 @@ const rund=x=>typeof x==='number'?Math.round(x*10)/10:x;
 export class Netz{
  constructor(S,auf){this.S=S;this.auf=auf;this.rolle='solo';this.held='roggo';this.log=[];this.seq=0;this.meins=[];this.nr=0;this.gesehen=new Map();this.schlagZ=new Map();this.si=0;this.fertig=-1;this.leute=new Map();this.pos=[50,24,0,0,100];this.warte=false}
  async da(){if(this.room!==undefined)return!!this.room;if(!IN_CLAUDE){this.room=eigenerRaum;return true}try{this.room=window.claude?.use?await Promise.race([window.claude.use('room'),new Promise(r=>setTimeout(()=>r(null),20000))]):null}catch{this.room=null}return!!this.room}
- async rein(code,rolle){if(!await this.da())throw new Error('kein Raum');this.code=code;if(this.room.eigen){try{this.R=await this.room.join(code,rolle)}catch(e){if(rolle!=='host')throw e;this.code=code+'n';this.R=await this.room.join(this.code,rolle)}this.rolle=rolle}else{this.rolle=rolle;try{this.R=await this.room.join('koop-'+code)}catch{this.R=this.room}}
+ async rein(code,rolle){if(!await this.da())throw new Error('kein Raum');this.code=code;if(this.room.eigen){this.R=await this.room.join(code,rolle);this.rolle=rolle}else{this.rolle=rolle;try{this.R=await this.room.join('koop-'+code)}catch{this.R=this.room}}
   this.ab=this.R.onPeers(c=>this.neu(c.peers),e=>this.auf('weg',e.code));this.sende(true)}
  raus(){this.pl=[];this.zh={};this.platz=false;this.chefZ=0;this.war=false;this.siHat=undefined;this.T=null;this.C=[];this.warte=false;this.pause=false;try{this.ab?.();if(this.R!==this.room)this.R?.leave?.();else this.R?.presence({raum:null})}catch{}this.R=null;this.rolle='solo';this.leute.clear();this.chef=null}
  frei(h){for(const m of this.leute.values())if(m.held===h)return false;return true}
