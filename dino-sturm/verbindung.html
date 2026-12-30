@@ -1,11 +1,12 @@
 <!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Dino-Sturm: Verbindungstest</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;background:#14110e;color:#f3e9d8;margin:0 auto;max-width:760px;padding:20px}pre{white-space:pre-wrap;font-size:14px}button{font:inherit;padding:10px 16px;margin:0 8px 8px 0}iframe{width:1px;height:1px;border:0;position:absolute;opacity:0}</style></head><body>
 <h1>Verbindungstest</h1><p>Vier Spieler verbinden sich über dieselben Server wie das Spiel und spielen eine Minute zusammen, ohne Bild.</p><p id="k"></p><pre id="o"></pre>
-<script type="importmap">{"imports": {"./funk.js": "./funk.js?v=303b201c", "./grafik.js": "./grafik.js?v=303b201c", "./kapitel.js": "./kapitel.js?v=303b201c", "./logik.js": "./logik.js?v=303b201c", "./netz.js": "./netz.js?v=303b201c", "./raum.js": "./raum.js?v=303b201c", "./spiel.js": "./spiel.js?v=303b201c", "./sprueche.js": "./sprueche.js?v=303b201c", "./stimme.js": "./stimme.js?v=303b201c", "./story.js": "./story.js?v=303b201c"}}</script>
+<script type="importmap">{"imports": {"./funk.js": "./funk.js?v=d09c8a01", "./grafik.js": "./grafik.js?v=d09c8a01", "./kapitel.js": "./kapitel.js?v=d09c8a01", "./logik.js": "./logik.js?v=d09c8a01", "./netz.js": "./netz.js?v=d09c8a01", "./raum.js": "./raum.js?v=d09c8a01", "./spiel.js": "./spiel.js?v=d09c8a01", "./sprueche.js": "./sprueche.js?v=d09c8a01", "./stimme.js": "./stimme.js?v=d09c8a01", "./story.js": "./story.js?v=d09c8a01"}}</script>
 <script type="module">
-const q=new URLSearchParams(location.search),o=document.getElementById('o'),rolle=q.get('rolle');
+if(/^(localhost|127)/.test(location.hostname))window.__funk=['ws://127.0.0.1:9088'];const q=new URLSearchParams(location.search),o=document.getElementById('o'),rolle=q.get('rolle');
 if(!rolle){ // Übersicht: ein Gastgeber und drei Gäste in eigenen Rahmen
  for(const[n,w]of[['Normal','normal'],['Nur Weiterleitung (wie im Handynetz)','relay'],['Ersatzweg','ersatz']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>location.search='?weg='+w;document.getElementById('k').append(b)}
+ import('./funk.js').then(F=>{for(const u of F.ORTE){const t=performance.now(),z=document.createElement('div');z.textContent=u+': …';document.getElementById('k').append(z);F.leitung(u,'dsb/probe',()=>{}).then(l=>{z.textContent=u+': erreichbar, '+Math.round(performance.now()-t)+' ms';l.zu()},e=>z.textContent=u+': nicht erreichbar')}});
  const weg=q.get('weg');if(weg){const code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>'abcdefghjkmpqrstuvwxyz23456789'[x%30]).join(''),Z={},H={};
   const auf=r=>{const f=document.createElement('iframe');f.src=`?rolle=${r}&weg=${weg}&code=${code}`;document.body.append(f)};auf('host');
   addEventListener('message',e=>{if(e.origin!==location.origin||!e.data?.r)return;const d=e.data;if(d.r==='host'&&d.offen&&!Z.host?.offen)for(const g of['gast1','gast2','gast3'])auf(g);Z[d.r]={...Z[d.r],...d};if(d.h)(H[d.h[0]]??={})[d.r]=d.h[1];
@@ -17,10 +18,10 @@ if(!rolle){ // Übersicht: ein Gastgeber und drei Gäste in eigenen Rahmen
  try{const L=await import('./logik.js'),{Netz}=await import('./netz.js'),{instance}=await WebAssembly.instantiate(await(await fetch('schwarm.wasm')).arrayBuffer(),{});
   const S=new L.Spiel(instance.exports);S.karte(3);S.neu();S.grenze=5000;if(!host)S.fern=true;let wann='',N=new Netz(S,(e,a)=>{if(e==='schnapp')wann=' (Spielstand nach '+sek()+')';if(e==='weg'||e==='hostweg')melde({t:'Verbindung weg: '+e+' '+a})});N.held=['roggo','queue','brutzel','klengbert'][host?0:+rolle.at(-1)];
   melde({t:'verbindet …'});await N.rein(q.get('code'),host?'host':'gast');melde({t:'verbunden nach '+sek(),offen:1});if(host){S.glut=9000;S.neu&&N.schnappe('neu',1)}
-  const pruef=()=>{let h=S.kills*7+S.tuerme.length*131+S.n;for(let k=0;k<S.n;k++)h=Math.imul(h,31)+Math.round(S.E[k*16]*100)+Math.round(S.E[k*16+1]*100)|0;return h};
+  const pruef=()=>{let h=S.tuerme.length*131+S.n;for(let k=0;k<S.n;k++)h=Math.imul(h,31)+Math.round(S.E[k*16]*100)+Math.round(S.E[k*16+1]*100)|0;return[S.n,S.tuerme.length,h].join(':')};
   const schritt=()=>{S.schritt(L.DT);if(S.tick%60===0&&S.tick)melde({h:[S.welle+'/'+S.tick,pruef()]})};
   let acc=0,l=performance.now(),w=0,bz=0;const los=performance.now();new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),30)']))).onmessage=()=>{const t=performance.now(),e=Math.min(.25,(t-l)/1000);l=t;
-   if(host){acc+=e;while(acc>=L.DT){schritt();acc-=L.DT}S.pommes=500}else{const n=N.schritte();for(let i=0;i<n;i++){N.vorSchritt();schritt()}N.vorSchritt()}
+   if(host){if(S.lief&&!S.laeuft)N.schnappe('ruhe');S.lief=S.laeuft;acc+=e;while(acc>=L.DT){schritt();acc-=L.DT}S.pommes=500}else{const n=N.schritte();for(let i=0;i<n;i++){N.vorSchritt();schritt()}N.vorSchritt()}
    N.pos=[Math.sin(t/900)*20,Math.cos(t/900)*12,0,1,100];N.dran=true;N.sende();N.wache();bz+=e;
    if(N.anzahl()===4&&bz>3){bz=0;const nr=host?0:+rolle.at(-1);if(!S.laeuft&&S.welle<3&&nr===1+S.welle%3)N.befehl('start');else{const s=L.wegBei(15+Math.random()*(L.WEG.lang-30)),d=(Math.random()<.5?-1:1)*6,a=['zwille','rampe','lehm'][Math.random()*3|0];const x=s.x-s.dz*d,z=s.z+s.dx*d;if(S.platz(x,z,a)&&S.tuerme.length<14)N.befehl('baue',a,x,z)}}
    if((w+=e)>1){w=0;melde({s:`Welle ${S.welle}${S.laeuft?' läuft':''}, ${S.n} Dinos, ${S.tuerme.length} Türme, ${S.kills} erledigt, Mitspieler ${[...N.leute.values()].map(m=>m.held).join(', ')||'keine'}${wann}`});

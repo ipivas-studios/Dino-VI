@@ -1,12 +1,12 @@
 // Ersatzweg für Netze, die Direktverbindungen sperren: Nachrichten laufen über öffentliche MQTT-Vermittler (WebSocket).
 // Thema und Schlüssel werden aus dem Raumcode berechnet, der Inhalt ist verschlüsselt. Übertragen wird nur Spielstand.
-const ORTE=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],TE=new TextEncoder(),TD=new TextDecoder();
+export const ORTE=window.__funk||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'],TE=new TextEncoder(),TD=new TextDecoder();
 const text=s=>{const b=TE.encode(s);return[b.length>>8,b.length&255,...b]};
 const paket=(art,...teile)=>{let n=0;for(const t of teile)n+=t.length;const k=[art];let r=n;do{let b=r%128;r=r/128|0;if(r)b|=128;k.push(b)}while(r);const o=new Uint8Array(k.length+n);o.set(k);let i=k.length;for(const t of teile){o.set(t,i);i+=t.length}return o};
 const schluessel=async code=>{const h=new Uint8Array(await crypto.subtle.digest('SHA-256',TE.encode('dino-sturm-brutzel:'+code)));return{thema:'dsb/'+[...h.slice(16,28)].map(x=>x.toString(16).padStart(2,'0')).join(''),key:await crypto.subtle.importKey('raw',h.slice(0,16),'AES-GCM',false,['encrypt','decrypt'])}};
 const zufall=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
 // Eine Leitung zu einem Vermittler
-function leitung(url,horch,rein){return new Promise((ok,nein)=>{let ws;try{ws=new WebSocket(url,'mqtt')}catch(e){return nein(e)}ws.binaryType='arraybuffer';let rest=new Uint8Array(0),puls;
+export function leitung(url,horch,rein){return new Promise((ok,nein)=>{let ws;try{ws=new WebSocket(url,'mqtt')}catch(e){return nein(e)}ws.binaryType='arraybuffer';let rest=new Uint8Array(0),puls;
  const L={get auf(){return ws.readyState===1},voll:()=>ws.bufferedAmount>80000,senden:(t,b)=>{if(ws.readyState===1)ws.send(paket(0x30,text(t),b))},zu(){clearInterval(puls);ws.onclose=null;ws.close()},weg:null},uhr=setTimeout(()=>{ws.close();nein(new Error('zeit'))},7000);
  ws.onopen=()=>ws.send(paket(0x10,text('MQTT'),[4,2,0,50],text('dsb'+zufall())));ws.onclose=()=>{clearTimeout(uhr);clearInterval(puls);nein(new Error('zu'));L.weg?.()};
  ws.onmessage=e=>{const n=new Uint8Array(e.data),a=new Uint8Array(rest.length+n.length);a.set(rest);a.set(n,rest.length);rest=a;
