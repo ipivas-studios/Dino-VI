@@ -5,7 +5,7 @@ import {eigenerRaum} from './raum.js';
 // Auf claude.ai läuft es über den Claude-Raum, überall sonst (GitHub) direkt von Browser zu Browser
 export const IN_CLAUDE=!!window.claude?.use;
 export const BASIS=IN_CLAUDE?'https://claude.ai/artifact/N4AuExzUdgqZ7DJFUNaoFZ':location.origin+location.pathname;
-const ERL=new Set(['baue','auf','weg','start','kraft','schlag','spezial','ziel','konter']),zahl=(x,s=0)=>Number.isFinite(+x)?+x:s;
+const ERL=new Set(['baue','auf','weg','start','kraft','steh','spezial','ziel','konter']),zahl=(x,s=0)=>Number.isFinite(+x)?+x:s;
 const rund=x=>typeof x==='number'?Math.round(x*10)/10:x;
 export class Netz{
  constructor(S,auf){this.S=S;this.auf=auf;this.rolle='solo';this.held='roggo';this.log=[];this.seq=0;this.meins=[];this.nr=0;this.gesehen=new Map();this.schlagZ=new Map();this.si=0;this.fertig=-1;this.leute=new Map();this.pos=[50,24,0,0,100];this.warte=false}
@@ -28,11 +28,11 @@ export class Netz{
   this.auf('leute')}
  // Kurze Aussetzer des Gastgebers überstehen, erst nach 6 Sekunden allein weiter
  wache(){if(this.rolle==='gast'&&this.chef&&performance.now()-(this.chefZ||0)>1500){const da=this.R?.peers?.().some(p=>p.peer===this.chef);if(da!==false&&da!==undefined){this.chefZ=performance.now();return}if(performance.now()-this.chefZ>6000)this.auf('hostweg')}}
- befehleVon(k,m,q){if(!Array.isArray(q))return;let g=this.gesehen.get(k);if(g===undefined){g=q.length?zahl(q.at(-1)?.[0])-1:0;this.schnappBald=true}for(const b of q){if(!Array.isArray(b)||!(b[0]>g))continue;g=b[0];const n=b[1],a=Array.isArray(b[2])?b[2].slice(0,7):[];if(!ERL.has(n))continue;if(n==='schlag'||n==='spezial'||n==='konter'){if(a[0]!==m.held)continue;const t=performance.now(),l=this.schlagZ.get(k+n+(a[6]||''))||0;if(t-l<(n==='schlag'?160:n==='konter'?900:5000))continue;this.schlagZ.set(k+n+(a[6]||''),t)}else if(!this.dran)continue;this.gesehen.set(k,g);if(!a.every(x=>typeof x==='string'?x.length<16:Number.isFinite(x)))continue;try{this.tu(n,a)}catch(e){console.warn('Befehl',n,e)}}this.gesehen.set(k,g)}
+ befehleVon(k,m,q){if(!Array.isArray(q))return;let g=this.gesehen.get(k);if(g===undefined){g=q.length?zahl(q.at(-1)?.[0])-1:0;this.schnappBald=true}for(const b of q){if(!Array.isArray(b)||!(b[0]>g))continue;g=b[0];const n=b[1],a=Array.isArray(b[2])?b[2].slice(0,7):[];if(!ERL.has(n))continue;if(n==='steh'||n==='spezial'||n==='konter'){if(a[0]!==m.held)continue;const t=performance.now(),l=this.schlagZ.get(k+n+(a[6]||''))||0;if(t-l<(n==='steh'?160:n==='konter'?900:5000))continue;this.schlagZ.set(k+n+(a[6]||''),t)}else if(!this.dran)continue;this.gesehen.set(k,g);if(!a.every(x=>typeof x==='string'?x.length<16:Number.isFinite(x)))continue;try{this.tu(n,a)}catch(e){console.warn('Befehl',n,e)}}this.gesehen.set(k,g)}
  // Gastgeber oder allein: sofort ausführen und mitschreiben
  tu(n,a){if(n==='start'){if(this.S.laeuft||this.S.ende)return;this.S.spieler=this.anzahl();this.S.start(Math.random()*1e9|0);this.schnappe('start');return true}a=a.map(rund);const t=this.S.tick,ok=this.S.tu(n,a);if(this.rolle==='host'&&ok!==false&&ok!==null){if(n==='baue'&&ok)a=[a[0],a[1],a[2],ok.id];this.log.push([++this.seq,t,n,a]);this.kappe()}return ok}
  // Platz sparen: zuerst alte Schläge vergessen, Bauten bis zum nächsten Schnappschuss behalten
- kappe(max=Math.max(700,3350-JSON.stringify(this.snap||'').length)){while(this.log.length>1&&JSON.stringify(this.log).length>max){let i=this.log.findIndex(b=>b[2]==='schlag');if(i<0)i=this.log.findIndex(b=>b[2]==='spezial');if(i<0){i=0;this.gekappt=true}this.log.splice(i,1)}}
+ kappe(max=Math.max(700,3350-JSON.stringify(this.snap||'').length)){while(this.log.length>1&&JSON.stringify(this.log).length>max){let i=this.log.findIndex(b=>b[2]==='steh');if(i<0)i=this.log.findIndex(b=>b[2]==='spezial');if(i<0){i=0;this.gekappt=true}this.log.splice(i,1)}}
  befehl(n,...a){if(this.rolle!=='gast')return this.tu(n,a);this.meins.push([++this.nr,n,a.map(rund),performance.now()]);this.sende(true);return true}
  schnappe(grund,zu){if(this.rolle!=='host')return;this.schnappBald=false;this.si++;this.log=[];this.gekappt=false;this.snap=this.S.schnapp();this.grund=[grund,zu||null]}
  vomChef(k,q){if(this.rolle!=='gast')return;const S=this.S,g=Array.isArray(q.g)?q.g:[];this.T={k:zahl(q.k),t:performance.now(),v:g[8]?0:zahl(g[7],1)};

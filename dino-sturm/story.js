@@ -2,7 +2,7 @@
 export function tipp(S,{TURM,ART,held,online}){const w=S.welleVon(S.welle+1),h={};for(const[a,n]of w.z)h[ART[a].k]=n;const n=a=>S.tuerme.filter(t=>t.art===a).length,L=[],T=(p,k,t)=>L.push([p,k,t]),da=a=>S.darf(a),luft=S.tuerme.filter(t=>t.s.wen&2).length,welt=S.K.welt;
  if(held&&held.an===2)T(99,'liegt','Liegen bleiben. Ist nicht schlimm. Gleich stehst du wieder am Stübchen.');
  if(held&&held.hp<35&&held.an!==2)T(97,'leben','Lauf ein Stück weg. Wenn dich keiner beißt, heilt das von allein.');
- if(held?.punkte>0&&!S.laeuft)T(57,'punkte','Du hast einen Talentpunkt übrig. Auf der Reisekarte unter „Held“ kannst du ihn ausgeben.');
+ {const z={};for(const x of S.tuerme)z[x.art]=(z[x.art]||0)+1;if(Object.values(z).some(x=>x>=4))T(56,'gleiche','Jeder weitere Turm derselben Art kostet mehr. Bau lieber einen groß aus, oder misch die Sorten.')}
  if(!S.laeuft){
   if(!S.tuerme.some(t=>!TURM[t.art].dorf))T(95,'leer','Stell erst einen Zwillenturm oder einen Lehm-Turm an eine Kurve. Rechts anklicken, dann neben den Weg. Danach die Welle starten. Andersrum hab ich probiert.');
   if((h.f||h.v||h.S)&&luft<2)T(94,'luft',da('luft')?'Gleich kommt was von oben. Krähennest bauen, zwischen Himmel und Stübchen. Oder eine Raketenrampe, die trifft auch oben.':'Gleich fliegt was. Die Raketenrampe trifft nach oben, und der Zwillenturm mit „Blick nach oben“ auch.');
