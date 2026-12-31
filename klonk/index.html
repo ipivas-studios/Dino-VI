@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Spielbarer Anfang eines Pixelart-Sammelspiels: Ein Maulwurf mit Helm fällt Bäume, klopft Steine und seltenes Kupfer, sammelt Pilze, angelt und wehrt sich gegen kleine Wurzelferkel, aus deren Leder er Kleidung näht. Über ein Bauen-Menü stellt man Brenner, Schmiede und Amboss auf und macht die Werkzeuge in der Leiste unten besser. Abendliche Insel, top-down mit etwas Tiefe, für PC, Controller und Handy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:Px;src:url(font.woff2?v=8) format("woff2")}
+@font-face{font-family:Px;src:url(font.woff2?v=9) format("woff2")}
 :root{color-scheme:dark;--ink:#1f1b33;--pan:#2a2230;--hi:#ffc13d;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1e465d;color:#fff;font:21px/1.15 Px,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -53,6 +53,7 @@ i.ic{width:26px;height:26px;display:inline-block;image-rendering:pixelated;backg
 .bi{width:58px;height:58px;display:grid;place-items:center;background:#1c1626}.bi i{background-repeat:no-repeat;image-rendering:pixelated}
 .zl strong{font-weight:400;font-size:24px}.zl p{margin:1px 0 3px;font-size:19px;color:#cdbda8;line-height:1.2}.zl small{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:20px}.zl small b{font-weight:400;display:flex;align-items:center}.zl small i{transform:scale(.85)}.zl .no{color:#e58a72}.zl em{font-style:normal;color:#d8b98a;font-size:17px}
 .zl button{min-height:44px;padding:0 12px;background:#c98a2e;color:#1c1220;font-size:20px}.zl button:disabled{background:#3a3040;color:#8f8398;cursor:default}.bald .bi i{filter:brightness(.25)}.bald strong{color:#a89c98}
+#kopf button[hidden]{display:none}.satz{color:#cdbda8;font-size:19px;margin:10px 0}.faecher{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.fach{display:grid;grid-template-columns:52px 1fr;align-items:center;column-gap:8px;padding:8px;background:#1c1626}.fach i{grid-row:span 3;background-repeat:no-repeat;image-rendering:pixelated}.fach strong{font-weight:400;font-size:19px;color:#cdbda8}.fach span{font-size:25px;line-height:1}.fach em{font-style:normal;font-size:17px;color:#d8b98a}.fach.voll span,#res .voll em{color:#ffb14a}#up small{flex-wrap:wrap;justify-content:center;max-width:320px;gap:4px 12px}
 #stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;background:#1f1b3355;border:3px solid #1f1b3388;display:none;pointer-events:none}
 #stick,#hit{z-index:2}#stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff;opacity:.8}
 .touch.play #hit{display:block}
@@ -71,9 +72,9 @@ i.ic{width:26px;height:26px;display:inline-block;image-rendering:pixelated;backg
 <div id="top"><div id="res"><span id="r0" hidden><i class="ic"></i><em>0</em></span><span id="r1" hidden><i class="ic"></i><em>0</em></span><span id="r2" hidden><i class="ic"></i><em>0</em></span><span id="r3" hidden><i class="ic"></i><em>0</em></span><span id="r4" hidden><i class="ic"></i><em>0</em></span><span id="r5" hidden><i class="ic"></i><em>0</em></span><span id="r6" hidden><i class="ic"></i><em>0</em></span><span id="r7" hidden><i class="ic"></i><em>0</em></span><span id="r8" hidden><i class="ic"></i><em>0</em></span></div>
 </div><div id="up"></div>
 <div id="rt"><button id="gear" class="px" aria-expanded="false">Regler</button></div>
-<div id="tune" class="px" hidden><p>Zum Testen: alle Werkzeuge aus</p><div id="lv"></div><button id="gib">20 von allem geben</button><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 8. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Neues Spiel anfangen</button></div>
+<div id="tune" class="px" hidden><p>Zum Testen: alle Werkzeuge aus</p><div id="lv"></div><button id="gib">20 von allem geben</button><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 9. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Neues Spiel anfangen</button></div>
 <div id="stick"><i></i></div><div id="unten"><div id="ziel" aria-live="polite"></div><div id="reihe"><div><div id="herzen"></div><button id="hunger" aria-label="Essen"><span id="en"></span></button><div id="leiste"></div></div><button id="bau">Bauen</button></div></div><button id="hit">Klonk</button>
-<div id="menu" hidden><div id="karte" role="dialog" aria-label="Bauen"><div id="kopf"><button id="t0">Bauen</button><button id="t1">Freischalten</button><button id="t2">Kleidung</button><span id="geld"></span><button id="zu" aria-label="Schließen">X</button></div><div id="liste"></div></div></div>
+<div id="menu" hidden><div id="karte" role="dialog" aria-label="Bauen"><div id="kopf"><button id="t0">Bauen</button><button id="t1">Freischalten</button><button id="t2">Leder</button><button id="t3">Rucksack</button><span id="geld"></span><button id="zu" aria-label="Schließen">X</button></div><div id="liste"></div></div></div>
 <button id="start"><b>Losklopfen</b><span id="how"></span></button>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 </body></html>
