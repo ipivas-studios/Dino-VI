@@ -17,7 +17,7 @@ const TOOLS=[
 // Klopfer: Preis steigt mit jedem gebauten; Takt = Achtel, jeder Klopfer schlaegt einmal in 8 Schritten
 const KL={max:12,hits:[6,10,16],takt:.2,voll:8};
 const klCost=()=>[8+2*P.kn,3+P.kn,0], kCan=()=>P.kn<KL.max&&klCost().every((c,i)=>P.res[i]>=c);
-const TUNE={stop:{n:'Einfrieren beim Treffer',v:1},shake:{n:'Wackeln',v:calm?.2:1},chips:{n:'Splitter',v:1},speed:{n:'Schlagtempo',v:1},vol:{n:'Lautstärke',v:.8}};
+const TUNE={stop:{n:'Einfrieren beim Treffer',v:1},shake:{n:'Steine zittern',v:calm?.2:1},chips:{n:'Splitter',v:1},speed:{n:'Schlagtempo',v:1},vol:{n:'Lautstärke',v:.8}};
 const COL={stein:['#c6bca8','#9b9392','#746d78','#524c5c'],gold:['#fff0b0','#f0c04a','#c98a2e','#746d78'],kristall:['#eed6f2','#a57fd0','#6a4aa6','#3a2a66'],erde:['#c4a57e','#a58565','#6a4e42'],laub:['#a3ab62','#6d8a50','#c4834a'],glut:['#fff0b0','#ffb14a','#e8702a','#c2401f']};
 
 // ---------- Klang (alles live erzeugt) ----------
@@ -149,7 +149,7 @@ function takt(dt){if(!started)return;beatT+=dt;if(beatT<KL.takt)return;beatT-=KL
    o.dmg+=1/KL.hits[o.k];o.hurt=.18;o.hx=dx;o.hy=dy;chip(px(o.x)-dx*6,py(o.y)+4-dy*4,12,COL[o.m],3,45);sparks(px(o.x)-dx*7,py(o.y)+4-dy*5,10,2);dust(px(k.x),py(k.y)+9,2);
    if(o.dmg>=.995)shatter(o,dx,dy,false,k);else if(vM>.01)klonk(o.m,TONL[(k.x+k.y*2)%5]/6);vM=1}}}
 let nope=0;
-function kick(a,dx,dy){shake=Math.max(shake,a*TUNE.shake.v);shx=dx;shy=dy}
+function kick(){} // Bildschirmwackeln ist auf Wunsch aus
 function damage(o,amt,dx,dy,laser){
  if(o.deco==='amboss'){if(!laser)hammer(o,dx,dy);return}
  if(o.deco==='werkbank'){if(!laser)basteln(o);return}
@@ -305,7 +305,7 @@ function draw(){
 }
 function size(){const d=Math.min(3,devicePixelRatio||1),dw=innerWidth*d,dh=innerHeight*d;S=Math.max(1,Math.round(Math.min(dw,dh)/(dw<dh?225:290)),Math.ceil(dw/(M.w-10)),Math.ceil(dh/(M.h-10)));W=Math.ceil(dw/S);H=Math.ceil(dh/S);cv.width=W;cv.height=H;shc=document.createElement('canvas');shc.width=W;shc.height=H;shg=shc.getContext('2d');lic=document.createElement('canvas');lic.width=W;lic.height=H;lig=lic.getContext('2d');cam.x=P.x;cam.y=P.y}
 let last=0;
-function loop(t){requestAnimationFrame(loop);let dt=Math.min(.033,(t-last)/1000||0);last=t;if(document.hidden)return;takt(dt);if(stop>0){stop-=dt;shake=Math.max(shake,.01);draw();return}now+=dt;update(dt);fxTick(dt);draw()}
+function loop(t){requestAnimationFrame(loop);let dt=Math.min(.033,(t-last)/1000||0);last=t;if(document.hidden)return;takt(dt);if(stop>0){stop-=dt;draw();return}now+=dt;update(dt);fxTick(dt);draw()}
 
 // ---------- Anzeige ----------
 let ic=[];
@@ -330,7 +330,7 @@ $('start').onclick=e=>{begin()};
 for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>{if(started&&(!ac||ac.state!=='running'))audio()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){humOn(false);ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 6, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 7, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
