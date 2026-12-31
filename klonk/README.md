@@ -1,11 +1,9 @@
 # Klonk-Testwiese
 
-Kleine Pixelart-Demo fürs Abbauen: Ein Maulwurf klopft Stein, Gold und Kristall und schmiedet am Amboss bessere Hacken bis zum Laser. Noch kein fertiges Spiel.
+Anfang eines Pixelart-Sammelspiels: Ein Maulwurf sammelt auf der ersten Insel Holz, Stein, Nahrung und seltenes Kupfer, baut Brenner, Schmiede und Amboss und macht seine Werkzeuge besser. Noch kein fertiges Spiel.
 
 Spielen: https://ipivas-studios.github.io/Dino-VI/klonk/
 
-- Handy: links wischen, rechts draufhalten
-- Tastatur: WASD, Leertaste oder Maus
-- Controller: Stick, A schlägt
-
-An der Werkbank baust du Klopfer. Mit E, Y oder dem Knopf am Handy stellst du sie auf, sie bauen dann von allein ab.
+- Tastatur: WASD, Leertaste oder Maus schlägt, 1 bis 4 Werkzeug, E bauen, Q essen
+- Controller: Stick, A schlägt, Y bauen, B essen, Schultertasten wechseln das Werkzeug
+- Handy: links wischen, rechts draufhalten, Werkzeug unten antippen
