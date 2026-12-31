@@ -37,8 +37,8 @@ i.ic{width:26px;height:26px;display:inline-block;image-rendering:pixelated;backg
 #tune p{margin:0 0 6px}#tune label{display:flex;justify-content:space-between;margin-top:8px;font-size:17px}
 #tune input{width:100%;height:30px;accent-color:#ffc13d;margin:0}
 #lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
-#lv button,#rs{min-height:44px;background:#463a6e}#lv .on{background:#ffc13d;color:#3a2030}
-#rs{width:100%;margin-top:10px}
+#lv button,#rs,#snd{min-height:44px;background:#463a6e}#lv .on{background:#ffc13d;color:#3a2030}
+#rs,#snd{width:100%;margin-top:10px}#snd{margin:2px 0 4px}
 #start{position:fixed;inset:0;display:grid;place-content:end center;justify-items:center;gap:14px;padding:20px 20px calc(9vh + var(--sab));text-align:center;width:100%;font-size:19px;text-shadow:0 2px 0 #1f1b33}
 #start b{display:block;background:#ffc13d;color:#3a2030;padding:12px 26px;font-size:27px;font-weight:400;text-shadow:none;box-shadow:0 -4px 0 #1f1b33,0 4px 0 #1f1b33,-4px 0 0 #1f1b33,4px 0 0 #1f1b33}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -47,8 +47,8 @@ i.ic{width:26px;height:26px;display:inline-block;image-rendering:pixelated;backg
 <div id="top"><div id="res" class="px"><span id="r0"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r1"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r2"><i class="ic"></i><em style="font-style:normal">0</em></span></div>
 <button id="up" class="px"></button></div>
 <div id="rt"><button id="gear" class="px" aria-expanded="false">Regler</button></div>
-<div id="tune" class="px" hidden><p>Werkzeug direkt testen</p><div id="lv"></div><div id="sl"></div><button id="rs">Alles zurücksetzen</button></div>
+<div id="tune" class="px" hidden><p>Werkzeug direkt testen</p><div id="lv"></div><button id="snd">Ton testen</button><div id="sl"></div><button id="rs">Alles zurücksetzen</button></div>
 <div id="stick"><i></i></div><button id="hit">Klonk</button>
 <button id="start"><b>Losklopfen</b><span id="how"></span></button>
-<script src="game.js"></script>
+<script src="game.js?v=2"></script>
 </body></html>

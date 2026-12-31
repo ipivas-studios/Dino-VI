@@ -19,14 +19,19 @@ const COL={stein:['#dbe3e6','#a9b4c4','#7c86a3','#565d7e'],gold:['#fff0a0','#f7b
 
 // ---------- Klang (alles live erzeugt) ----------
 let ac,out,wet,noiseB,hum;
+// iPhone: als Medienton abspielen, sonst schaltet der Lautlos-Modus alles stumm
+function wake(){
+ try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(touchy&&!wake.el){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);const e=wake.el=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...b)));e.loop=true;e.setAttribute('playsinline','')}if(wake.el&&wake.el.paused)wake.el.play().catch(()=>{})}catch(e){}
+ if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}
 function audio(){
- if(ac){ac.resume();return}
+ if(ac){wake();return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
  ac=new C;const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.12;
  out=ac.createGain();out.gain.value=TUNE.vol.v*.7;out.connect(cp);cp.connect(ac.destination);
  noiseB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);{const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const ir=ac.createBuffer(2,ac.sampleRate*.9,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4)}
  const cv=ac.createConvolver();cv.buffer=ir;wet=ac.createGain();wet.gain.value=.22;wet.connect(cv);cv.connect(out);
+ wake();
 }
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 function tone(f,dec,vol,{type='sine',to=0,at=0,rev=.5}={}){
@@ -252,7 +257,10 @@ $('sl').addEventListener('input',e=>{const k=e.target.id.slice(2);TUNE[k].v=e.ta
 $('rs').onclick=()=>{for(const k in TUNE)TUNE[k].v=def[k];if(out)out.gain.value=TUNE.vol.v*.7;slide();P.res=[0,0,0];setLvl(0);world();P.x=px(8);P.y=py(9)+4;loot.length=0};
 function begin(){if(started)return;started=true;document.body.classList.add('play');audio();$('start').hidden=true;pling(0)}
 $('start').onclick=e=>{begin()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){humOn(false);ac&&ac.suspend()}else ac&&started&&ac.resume()});
+// iOS gibt Ton nur bei echten Fingertipps frei: bei jedem Loslassen nachfassen, solange er nicht läuft
+for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>{if(started&&(!ac||ac.state!=='running'))audio()},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){humOn(false);ac&&ac.suspend();wake.el&&wake.el.pause()}else if(ac&&started)wake()});
+$('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);setTimeout(()=>$('snd').textContent=!ac?'Ton geht in diesem Browser nicht':ac.state==='running'?'Ton läuft. Nochmal testen':'Ton gesperrt. Nochmal tippen',700)};
 (async()=>{
  [atlas,...bg]=await Promise.all(['atlas.png',0,1,2,3,4,5].map(n=>load(typeof n==='string'?n:`bg${n}.png`)));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;
