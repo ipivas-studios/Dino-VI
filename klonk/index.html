@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <title>Klonk-Testwiese</title>
-<meta name="claude:search" content="Kleine spielbare Pixelart-Demo: Ein Maulwurf mit Helm baut auf einer Insel Stein, Gold und Kristall ab, sammelt die Brocken und schmiedet am Amboss bessere Hacken bis zum Laser. Abendstimmung mit Klippen, krummen Bäumen und Leuchtpilzen, top-down mit etwas Tiefe, spielbar mit Touch, Maus und Tastatur oder Controller. Mit Reglern für Wucht, Splitter und Tempo.">
+<meta name="claude:search" content="Kleine spielbare Pixelart-Demo: Ein Maulwurf mit Helm baut auf einer Insel Stein, Gold und Kristall ab, sammelt die Brocken und schmiedet am Amboss bessere Hacken bis zum Laser und stellt Klopfer auf, kleine Maschinen, die im Takt von allein abbauen. Abendstimmung mit Klippen, krummen Bäumen und Leuchtpilzen, top-down mit etwas Tiefe, spielbar mit Touch, Maus und Tastatur oder Controller. Mit Reglern für Wucht, Splitter und Tempo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Px;src:url(font.woff2) format("woff2")}
@@ -29,6 +29,9 @@ i.ic{width:26px;height:26px;display:inline-block;image-rendering:pixelated;backg
 #gear{min-height:44px;padding:0 14px;box-shadow:none;background:none;opacity:.75;text-shadow:0 2px 0 #1c1626,2px 0 0 #1c1626,-2px 0 0 #1c1626}
 #hit{position:fixed;right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(46px + var(--sab));width:104px;height:104px;border-radius:50%;background:#1c162688;border:3px solid #14101c;box-shadow:none;color:#f3e6cf;font-size:21px;touch-action:none;display:none}
 #hit.on{transform:scale(.92);background:#ffc13d;color:#3a2030}
+#bau{position:fixed;left:50%;bottom:calc(26px + var(--sab));transform:translateX(-50%);padding:10px 18px;min-height:44px;background:#2a2230e6;color:#f3e6cf;box-shadow:0 0 0 2px #14101c;font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
+#bau.on{opacity:1;pointer-events:auto}#bau.akt{background:#5a6b34f2}
+.touch #bau{left:auto;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(168px + var(--sab));transform:none}
 #stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;background:#1f1b3355;border:3px solid #1f1b3388;display:none;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff;opacity:.8}
 .touch.play #hit{display:block}
@@ -47,8 +50,8 @@ i.ic{width:26px;height:26px;display:inline-block;image-rendering:pixelated;backg
 <div id="top"><div id="res"><span id="r0"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r1"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r2"><i class="ic"></i><em style="font-style:normal">0</em></span></div>
 </div><div id="up"></div>
 <div id="rt"><button id="gear" class="px" aria-expanded="false">Regler</button></div>
-<div id="tune" class="px" hidden><p>Werkzeug direkt testen</p><div id="lv"></div><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 4. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Alles zurücksetzen</button></div>
-<div id="stick"><i></i></div><button id="hit">Klonk</button>
+<div id="tune" class="px" hidden><p>Werkzeug direkt testen</p><div id="lv"></div><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 5. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Alles zurücksetzen</button></div>
+<div id="stick"><i></i></div><button id="bau"></button><button id="hit">Klonk</button>
 <button id="start"><b>Losklopfen</b><span id="how"></span></button>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body></html>
