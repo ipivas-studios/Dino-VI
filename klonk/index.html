@@ -1,54 +1,54 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8"><link rel="icon" href="data:,">
 <title>Klonk-Testwiese</title>
-<meta name="claude:search" content="Kleine spielbare Pixelart-Demo: Ein Maulwurf mit Helm baut auf einer Insel Stein, Gold und Kristall ab, sammelt die Brocken und verbessert die Spitzhacke bis zum Laser. Top-down mit etwas Tiefe, spielbar mit Touch, Maus und Tastatur oder Controller. Mit Reglern für Wucht, Splitter und Tempo.">
+<meta name="claude:search" content="Kleine spielbare Pixelart-Demo: Ein Maulwurf mit Helm baut auf einer Insel Stein, Gold und Kristall ab, sammelt die Brocken und schmiedet am Amboss bessere Hacken bis zum Laser. Abendstimmung mit Klippen, krummen Bäumen und Leuchtpilzen, top-down mit etwas Tiefe, spielbar mit Touch, Maus und Tastatur oder Controller. Mit Reglern für Wucht, Splitter und Tempo.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
 @font-face{font-family:Px;src:url(font.woff2) format("woff2")}
-:root{color-scheme:dark;--ink:#1f1b33;--pan:#2b2547;--hi:#ffc13d;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--ink:#1f1b33;--pan:#2a2230;--hi:#ffc13d;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#216da3;color:#fff;font:18px/1.3 Px,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#1e465d;color:#fff;font:18px/1.3 Px,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;display:block}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .px{background:var(--pan);box-shadow:0 -3px 0 var(--ink),0 3px 0 var(--ink),-3px 0 0 var(--ink),3px 0 0 var(--ink)}
 #top{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));top:calc(14px + var(--sat));display:grid;gap:9px;justify-items:start}
-#res{display:flex;gap:14px;padding:5px 10px 5px 7px;font-size:21px}
+#res{display:flex;gap:16px;font-size:21px;text-shadow:0 2px 0 #1c1626,2px 0 0 #1c1626,-2px 0 0 #1c1626,0 -2px 0 #1c1626;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s;pointer-events:none}
+#res.on{opacity:1;transform:none}
 #res span{display:flex;align-items:center;gap:4px;min-width:42px}
 #res span.pop{animation:pop .16s}
-@keyframes pop{40%{transform:translateY(-3px) scale(1.14)}}
+@keyframes pop{40%{transform:translateY(-3px)}}
 i.ic{width:26px;height:26px;display:inline-block;image-rendering:pixelated;background-repeat:no-repeat;flex:none}
-#up{display:flex;align-items:center;gap:10px;padding:6px 12px;min-height:44px;text-align:left}
-#up small{display:flex;gap:8px;align-items:center;font-size:16px}
-#up small b{font-weight:400;display:flex;align-items:center}#up small i{transform:scale(.8)}
-#up .no{color:#ff9a9a}
-#up.go{background:#ffc13d;color:#3a2030;animation:glow .7s infinite alternate}
-@keyframes glow{to{background:#ffe27d}}
+#up{position:fixed;transform:translate(-50%,-100%);display:grid;justify-items:center;gap:2px;padding:9px 14px;background:#2a2230f2;color:#f3e6cf;box-shadow:0 0 0 2px #14101c;opacity:0;transition:opacity .2s;pointer-events:none;text-align:center;white-space:nowrap}
+#up.on{opacity:1}#up span{font-size:19px}#up em{font-style:normal;font-size:15px;color:#d8b98a}
+#up small{display:flex;gap:12px;font-size:17px}#up small b{font-weight:400;display:flex;align-items:center;gap:2px}
+#up .no{color:#e58a72}#up.nope{animation:nope .3s}
+@keyframes nope{25%{margin-left:-5px}75%{margin-left:5px}}
+@media(min-width:1000px){#res{font-size:28px;gap:24px}#up{padding:13px 20px}#up span{font-size:26px}#up small{font-size:23px}#up em{font-size:20px}#gear{font-size:22px}#start{font-size:26px!important}}
 #rt{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));top:calc(14px + var(--sat))}
-#gear{min-height:44px;padding:0 14px}
-#hit{position:fixed;right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(46px + var(--sab));width:104px;height:104px;border-radius:50%;background:#2b2547cc;border:4px solid #1f1b33;box-shadow:inset 0 0 0 4px #ffc13d;font-size:21px;touch-action:none;display:none}
+#gear{min-height:44px;padding:0 14px;box-shadow:none;background:none;opacity:.75;text-shadow:0 2px 0 #1c1626,2px 0 0 #1c1626,-2px 0 0 #1c1626}
+#hit{position:fixed;right:calc(26px + env(safe-area-inset-right,0px));bottom:calc(46px + var(--sab));width:104px;height:104px;border-radius:50%;background:#1c162688;border:3px solid #14101c;box-shadow:none;color:#f3e6cf;font-size:21px;touch-action:none;display:none}
 #hit.on{transform:scale(.92);background:#ffc13d;color:#3a2030}
 #stick{position:fixed;width:112px;height:112px;margin:-56px;border-radius:50%;background:#1f1b3355;border:3px solid #1f1b3388;display:none;pointer-events:none}
 #stick i{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff;opacity:.8}
 .touch.play #hit{display:block}
-@media(max-width:480px){#up{font-size:16px;gap:7px;padding:6px 10px}#top{gap:12px}#rt{top:calc(12px + var(--sat))}#gear{min-height:38px;padding:0 11px}}
 #tune{position:fixed;z-index:5;right:calc(14px + env(safe-area-inset-right,0px));top:calc(70px + var(--sat));width:min(300px,calc(100vw - 28px));max-height:calc(100% - 90px - var(--sat));overflow:auto;padding:14px 16px;touch-action:pan-y}
 #tune[hidden],#start[hidden]{display:none}
 #tune p{margin:0 0 6px}#tune label{display:flex;justify-content:space-between;margin-top:8px;font-size:17px}
 #tune input{width:100%;height:30px;accent-color:#ffc13d;margin:0}
 #lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
-#lv button,#rs,#snd,#snd2,#alt{min-height:44px;background:#463a6e}#lv .on{background:#ffc13d;color:#3a2030}
+#lv button,#rs,#snd,#snd2,#alt{min-height:44px;background:#4a3d4c}#lv .on{background:#ffc13d;color:#3a2030}
 #rs,#alt{width:100%;margin-top:10px}#tt{display:grid;grid-template-columns:1fr 1fr;gap:8px}#alt{margin:8px 0 6px}#info{font-size:15px}
 #start{position:fixed;inset:0;display:grid;place-content:end center;justify-items:center;gap:14px;padding:20px 20px calc(9vh + var(--sab));text-align:center;width:100%;font-size:19px;text-shadow:0 2px 0 #1f1b33}
-#start b{display:block;background:#ffc13d;color:#3a2030;padding:12px 26px;font-size:27px;font-weight:400;text-shadow:none;box-shadow:0 -4px 0 #1f1b33,0 4px 0 #1f1b33,-4px 0 0 #1f1b33,4px 0 0 #1f1b33}
+#start b{display:block;background:#c98a2e;color:#1c1220;padding:12px 26px;font-size:27px;font-weight:400;text-shadow:none;box-shadow:0 -4px 0 #1f1b33,0 4px 0 #1f1b33,-4px 0 0 #1f1b33,4px 0 0 #1f1b33}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <canvas id="c"></canvas>
-<div id="top"><div id="res" class="px"><span id="r0"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r1"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r2"><i class="ic"></i><em style="font-style:normal">0</em></span></div>
-<button id="up" class="px"></button></div>
+<div id="top"><div id="res"><span id="r0"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r1"><i class="ic"></i><em style="font-style:normal">0</em></span><span id="r2"><i class="ic"></i><em style="font-style:normal">0</em></span></div>
+</div><div id="up"></div>
 <div id="rt"><button id="gear" class="px" aria-expanded="false">Regler</button></div>
-<div id="tune" class="px" hidden><p>Werkzeug direkt testen</p><div id="lv"></div><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 3. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Alles zurücksetzen</button></div>
+<div id="tune" class="px" hidden><p>Werkzeug direkt testen</p><div id="lv"></div><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 4. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Alles zurücksetzen</button></div>
 <div id="stick"><i></i></div><button id="hit">Klonk</button>
 <button id="start"><b>Losklopfen</b><span id="how"></span></button>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body></html>
