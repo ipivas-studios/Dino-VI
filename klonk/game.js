@@ -19,19 +19,25 @@ const COL={stein:['#dbe3e6','#a9b4c4','#7c86a3','#565d7e'],gold:['#fff0a0','#f7b
 
 // ---------- Klang (alles live erzeugt) ----------
 let ac,out,wet,noiseB,hum;
-// iPhone: als Medienton abspielen, sonst schaltet der Lautlos-Modus alles stumm
-function wake(){
- try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(touchy&&!wake.el){const n=4000,b=new Uint8Array(44+n).fill(128),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);const e=wake.el=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...b)));e.loop=true;e.setAttribute('playsinline','')}if(wake.el&&wake.el.paused)wake.el.play().catch(()=>{})}catch(e){}
- if(ac&&ac.state!=='running')ac.resume().catch(()=>{})}
+// Kleine WAV-Datei im Speicher bauen (f = Wert -1..1 je Zeitpunkt)
+function wav(sec,f){const r=22050,n=sec*r|0,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,f(i/r)))*32000,true);let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return'data:audio/wav;base64,'+btoa(t)}
+// iPhone: als Medienton anmelden, sonst schaltet der Lautlos-Modus alles stumm
+let still,limiter,viaEl=null;
+function session(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}
+ if(touchy){if(!still){still=new Audio(wav(.5,()=>0));still.loop=true;still.setAttribute('playsinline','')}if(still.paused)still.play().catch(()=>{})}}
+function wake(){session();if(ac&&ac.state!=='running')ac.resume().catch(()=>{});if(viaEl&&viaEl.paused)viaEl.play().catch(()=>{})}
+// Ersatzweg: Spielton ueber ein Audio-Element statt direkt ausgeben
+function useEl(on){if(!ac)return;limiter.disconnect();if(on){const d=ac.createMediaStreamDestination();limiter.connect(d);viaEl=viaEl||new Audio;viaEl.setAttribute('playsinline','');viaEl.srcObject=d.stream;viaEl.play().catch(()=>{})}else{if(viaEl)viaEl.pause();viaEl=null;limiter.connect(ac.destination)}try{localStorage.klonkTon=on?'b':'a'}catch(e){}}
 function audio(){
  if(ac){wake();return}
  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
- ac=new C;const cp=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.12;
+ session();ac=new C;const cp=limiter=ac.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=5;cp.attack.value=.002;cp.release.value=.12;
  out=ac.createGain();out.gain.value=TUNE.vol.v*.7;out.connect(cp);cp.connect(ac.destination);
  noiseB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);{const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
  const ir=ac.createBuffer(2,ac.sampleRate*.9,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4)}
  const cv=ac.createConvolver();cv.buffer=ir;wet=ac.createGain();wet.gain.value=.22;wet.connect(cv);cv.connect(out);
- wake();
+ {const q=ac.createBufferSource();q.buffer=ac.createBuffer(1,1,ac.sampleRate);q.connect(ac.destination);q.start(0)}
+ wake();let b='a';try{b=localStorage.klonkTon}catch(e){}if(b==='b')useEl(true);
 }
 const rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
 function tone(f,dec,vol,{type='sine',to=0,at=0,rev=.5}={}){
@@ -259,8 +265,12 @@ function begin(){if(started)return;started=true;document.body.classList.add('pla
 $('start').onclick=e=>{begin()};
 // iOS gibt Ton nur bei echten Fingertipps frei: bei jedem Loslassen nachfassen, solange er nicht läuft
 for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>{if(started&&(!ac||ac.state!=='running'))audio()},true);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){humOn(false);ac&&ac.suspend();wake.el&&wake.el.pause()}else if(ac&&started)wake()});
-$('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);setTimeout(()=>$('snd').textContent=!ac?'Ton geht in diesem Browser nicht':ac.state==='running'?'Ton läuft. Nochmal testen':'Ton gesperrt. Nochmal tippen',700)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){humOn(false);ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
+let ping;
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 3, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+$('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
+$('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
+$('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
  [atlas,...bg]=await Promise.all(['atlas.png',0,1,2,3,4,5].map(n=>load(typeof n==='string'?n:`bg${n}.png`)));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;
