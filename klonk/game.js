@@ -533,7 +533,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=38');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=39');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -925,9 +925,9 @@ function kLicht(){if(feuerAn()){for(const[x,y]of glutKugeln())lampe(x,y,38,'#a05
 function lochAuf(c){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1]]){const o=grid.get(key(c[0]+a,c[1]+b));if(o&&(art(o)||o.deco==='spalt')){if(art(o))nach(o);grid.delete(key(o.x,o.y));chip(px(o.x),py(o.y),8,COL.erde,14,90,1)}}P.loch=c.slice(0,2);deco('loch',...P.loch);const o=grid.get(key(...P.loch));o.born=now;lochAus=false;const X=px(c[0]),Y=py(c[1]);rums();krach();for(let i=0;i<4;i++)setTimeout(()=>{rums();dust(X+rnd(-20,20),Y+rnd(-14,14),8);chip(X,Y,6,COL.erde,16,110,1)},i*180);rumble(500,1,1);sag('Der Boden bricht auf! Da führt eine Treppe nach unten');hintT=6;sichern()}
 let spT=6;
 function lochTick(dt){P.zeit+=dt;if(!P.loch){if(szene>0||bm||menuAuf)return;let q=null;for(const o of gridW.values())if(o.deco==='spalt'){q=o;break}
-  if(!q){if(P.zeit<45)return;const z=M.zellen.filter(q=>{if(q[2]!==1)return false;const d=Math.hypot(px(q[0])-P.x,py(q[1])-P.y);if(d<50||d>260)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const o=grid.get(key(q[0]+a,q[1]+b));if(o&&(o.geb||o.deco==='leer'||/^(ranke|truhe)/.test(o.deco||'')))return false}return!grid.has(key(q[0],q[1]))&&isLand(px(q[0]),py(q[1])+30)});if(z.length)deco('spalt',...pick(z).slice(0,2));return}
+  if(!q){if(P.zeit<300)return;const z=M.zellen.filter(q=>{if(q[2]!==1)return false;const d=Math.hypot(px(q[0])-P.x,py(q[1])-P.y);if(d<50||d>260)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const o=grid.get(key(q[0]+a,q[1]+b));if(o&&(o.geb||o.deco==='leer'||/^(ranke|truhe)/.test(o.deco||'')))return false}return!grid.has(key(q[0],q[1]))&&isLand(px(q[0]),py(q[1])+30)});if(z.length)deco('spalt',...pick(z).slice(0,2));return}
   if((spT-=dt)<=0){spT=rnd(11,18);const X=px(q.x),Y=py(q.y),v=vM;vM=Math.max(.25,1-Math.hypot(X-P.x,Y-P.y)/260);rums();vM=v;dust(X,Y+4,7);chip(X,Y,4,COL.erde,9,70);fx.push({k:'ring',x:X,y:Y+2,r:30,c:'#c4a57e',t:0,l:.45});rumble(160,.5,.3);if(!q.ruf){q.ruf=1;sag('Da bebt der Boden. Ob man da graben kann?');hintT=5}}
-  if(P.zeit>P.lochT*tv(.5,1))lochAuf([q.x,q.y]);return}
+  if(P.zeit>390)lochAuf([q.x,q.y]);return}
  const d=Math.hypot(px(P.loch[0])-P.x,py(P.loch[1])-P.y);if(d>27)lochAus=true;else if(d<12&&lochAus&&!bm&&!menuAuf){lochAus=false;if(P.lv[2]<0){sag('Da unten knurrt etwas. Ohne Schwert gehst du da besser nicht rein');return}hinab()}}
 
 // ---------- Zeichnen ----------
@@ -1074,7 +1074,7 @@ function messung(){const e=$('mess');if($('tune').hidden)return;const p=N.ping?M
 
 // ---------- Anzeige ----------
 let ic=[];
-const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=38);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
+const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=39);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
 const chips=c=>c.map((v,i)=>v?`<b data-n="${NAME[MAT[i]]}" class="${hab(i)<v?'no':''}"><i class="ic" style="${ic[i]}"></i>${hab(i)}/${v}</b>`:'').join('');
 // Beschriftung: über Symbolen sofort, in der Welt, wenn die Maus kurz ruht
 let tipE=null,tipS='';function tip(t,x,y){const e=$('tip');if(!t){if(!e.hidden){e.hidden=true;tipS=''}return}if(tipS!==t){tipS=t;e.textContent=t;e.hidden=false;e._w=e.offsetWidth}e.style.transform=`translate(${Math.min(innerWidth-e._w-6,x+16)}px,${y>innerHeight-70?y-40:y+20}px)`}
@@ -1202,14 +1202,14 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 38, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 39, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=38')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=39')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
- ic=MAT.map(m=>{const a=A[bild(m)],k=1.25;return`width:${a[2]*k}px;height:${a[3]*k}px;background-image:url(atlas.png?v=38);background-size:${atlas.width*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px`});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('hunger').dataset.n='Essen';$('herzen').dataset.n='Herzen';
+ ic=MAT.map(m=>{const a=A[bild(m)],k=1.25;return`width:${a[2]*k}px;height:${a[3]*k}px;background-image:url(atlas.png?v=39);background-size:${atlas.width*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px`});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('hunger').dataset.n='Essen';$('herzen').dataset.n='Herzen';
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
 })();
 addEventListener('resize',size);
