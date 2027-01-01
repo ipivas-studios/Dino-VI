@@ -1,6 +1,6 @@
 # Klonk-Testwiese
 
-Anfang eines Pixelart-Sammelspiels: Ein Maulwurf sammelt auf einer kleinen Insel Holz, Stein und Nahrung, baut Lagerkisten, Brenner und Ausrüstung, kämpft sich durch den Knollenkeller (Dungeon mit Schalterrätseln und Boss) und lässt mit dem Inselsamen die zweite Insel wachsen. Noch kein fertiges Spiel.
+Anfang eines Pixelart-Sammelspiels: Der kleine Maulwurf Muckel wird von seiner Familie weggespült, strandet auf einer Insel und will nach Hause. Er sammelt auf einer kleinen Insel Holz, Stein und Nahrung, baut Lagerkisten, Brenner und Ausrüstung, kämpft sich durch den Knollenkeller (Dungeon mit Schalterrätseln und Boss) und lässt mit dem Inselsamen die zweite Insel wachsen. Noch kein fertiges Spiel.
 
 Spielen: https://ipivas-studios.github.io/Dino-VI/klonk/
 
