@@ -297,7 +297,7 @@ const FAL=1.02,FEN=1.72,LAUB=n=>n==='baumg'?['#fff0b0','#ffd860','#e8a83a','#c98
 function blaetterF(x,y,n,c){for(let i=0;i<n;i++)fx.push({k:'blatt',x:x+rnd(-24,24),y:y+rnd(-16,16),vx:rnd(-26,26),vy:rnd(-20,14),t:-rnd(0,.12),l:rnd(.9,1.9),c:pick(c),p:rnd(0,6.28)})}
 // Neigung des Stamms zur Zeit t. Erst lehnt er sich kurz zurück, dann kippt er immer schneller und federt am Boden nach
 const fallW=t=>{if(t<.26)return-.055*Math.sin(t/.26*Math.PI);if(t<FAL){const u=(t-.26)/(FAL-.26);return 1.5*Math.pow(u,2.5)}const q=t-FAL;return 1.5-.17*Math.exp(-5.5*q)*Math.abs(Math.sin(q*9.5))};
-const holzN=()=>5+(Math.random()*4|0); // jeder Baum gibt 5 bis 8 Holz
+const holzN=()=>5+(Math.random()*4|0); // jeder Baum gibt 5 bis 8 Holz, jeder Stein 5 bis 8 Stein
 function faellt(dt){for(let i=falls.length;i--;){const f=falls[i],v=f.t,h=A[f.n][3],w=fallW(f.t)*f.r;f.t+=dt;const tp=[f.x+Math.sin(w)*h*.68,f.y-6-Math.cos(w)*h*.68];
   if(v<.05&&!f.kn){f.kn=1;for(let k=0;k<4;k++)hiss(rnd(.02,.05),rnd(.08,.2),{f:rnd(500,1500),q:3,at:k*.07});tone(140,.5,.14,{type:'triangle',to:92});blaetterF(tp[0],tp[1],8,LAUB(f.n))}
   if(f.t<FAL){if(Math.random()<dt*(10+f.t*36))blaetterF(tp[0],tp[1],1,LAUB(f.n));if(v<.5&&f.t>=.5)hiss(.5,.12,{f:500,to:1500,q:.7,att:.35});continue}
@@ -458,7 +458,7 @@ function shatter(o,dx,dy){
  const X=px(o.x),Y=py(o.y);grid.delete(key(o.x,o.y));sching(o.m);
  chip(X,Y+3,10,COL[o.m],26,95,1);chip(X,Y+6,2,COL.erde,5,50);dust(X,Y+7,7);sparks(X,Y+4,10,9);
  stop=Math.max(stop,.085*TUNE.stop.v);rumble(150,1,.8);
- wirf(o.k,X,Y,Math.round(o.m==='gold'?tv(5,2):o.m==='kupfer'?tv(6,2.6):tv(6,2.6)+Math.random()*.6)*(P.kl.klee&&Math.random()<.18?2:1));muenze(X,Y,o.m==='kupfer'?.25:.17);nach(o);if(P.lv[0]>1&&o.m==='stein')bebe(o)}
+ wirf(o.k,X,Y,(o.m==='stein'?holzN():Math.round(o.m==='gold'?tv(5,2):o.m==='kupfer'?tv(6,2.6):tv(6,2.6)+Math.random()*.6))*(P.kl.klee&&Math.random()<.18?2:1));muenze(X,Y,o.m==='kupfer'?.25:.17);nach(o);if(P.lv[0]>1&&o.m==='stein')bebe(o)}
 let hitG=false;
 // Mit Angel, Bogen und Stab haut man am Amboss zu, statt zu angeln oder zu schießen
 const amAmboss=()=>{if(ebene||V||angel||P.w<3)return null;const o=grid.get(key(...target()));return o&&o.deco==='amboss'?o:null};
@@ -612,7 +612,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=58');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=59');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -1091,7 +1091,7 @@ function ernte(h,m){if(!lagerK().length)return pause(h,3,'Braucht eine Lagerkist
  const r=hWeg(h,(x,y)=>neben(x,y,o=>HART[m](o)&&!(o.born>now-1)&&frisch(o,h)));if(!r)return pause(h,4,'wartet, bis etwas nachwächst');const o=r.z,a=HART[m](o);merk(o,h);h.art=a;
  los_(h,r,'sammelt '+NAME[m],()=>{if(gridW.get(key(o.x,o.y))!==o)return;const X=px(o.x),Y=py(o.y);gridW.delete(key(o.x,o.y));regrow.push({t:now+rnd(...ZEIT[a])*tv(.22,.55),art:a,ins:inselVon(o.x)});
   if(a==='baum'){falls.push({n:o.deco,x:X,y:Y+14,r:X<h.x?-1:1,t:0,nur:1});leise(X,Y,krach)}else if(o.m){chip(X,Y+3,10,COL[o.m],18,80,1);dust(X,Y+7,6);leise(X,Y,()=>sching(o.m))}else{chip(X,Y+3,8,a==='farn'?COL.laub:['#ffb04a','#e8802a','#ffdc8a'],14,60);leise(X,Y,()=>hiss(.09,.2,{f:3200,q:.7}))}
-  gibt(h,o.m?o.k:a==='baum'?0:ES,(a==='baum'?holzN():HMENGE[a])+(Math.random()<.5?1:0),a,m)},HZEIT[a]);return true}
+  gibt(h,o.m?o.k:a==='baum'?0:ES,a==='baum'||a==='stein'?holzN():HMENGE[a]+(Math.random()<.5?1:0),a,m)},HZEIT[a]);return true}
 function gibt(h,k,n,a,m){if(h.last&&h.last.k!==k)h.last=null;h.last=h.last||{k,n:0};h.last.n+=n;P.seen[MAT[k]]=1;h.fx_=a==='fisch';for(let i=0;i<Math.min(3,n);i++)flug.push({k,x0:h.x+rnd(-18,18),y0:h.y+rnd(-4,8),x1:h.x,y1:h.y-26,t:-i*.12});if(h.last.n<traegt())h.weiter=m}
 // Etwas besorgen. Fehlt für ein Rezept etwas, wird erst die Zutat geholt
 function besorg(h,m,tief=0){const n=rezFuer(m);if(!n)return ernte(h,m);const r=REZ[n],gn=n==='esse2'?'esse':n,O=[...gridW.values()].filter(o=>{if(o.deco!==gn)return false;if(gn==='esse'&&(o.q|0)<1&&!o.auto)o.st=n==='esse2'?1:0;return rz(o)===r});if(!O.length)return pause(h,4,steht(gn)?'wartet, bis die Schmiede frei ist':'Braucht erst: '+BAU[gn].n);
@@ -1464,12 +1464,12 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 58, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 59, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=58')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=59')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
  ic=MAT.map(m=>{return icon(bild(m),60,1.25)});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('herzen').dataset.n='Herzen';
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
