@@ -136,7 +136,7 @@ const istWasser=(x,y)=>{const r=M.wasser[Math.floor(y/M.cw)];return!ebene&&!!r&&
 const sag=t=>{hint=t;hintT=2.6;if(N.laut)melde('sag',t)};
 // Spielstand auf diesem Gerät
 function sichern(){if(!started||gast())return;try{const O=[...gridW.values()];localStorage.klonk9=JSON.stringify({w:P.w,zeit:P.zeit,lochT:P.lochT,loch:P.loch,samen:P.samen,dg:P.dg,lv:P.lv,res:P.res,en:P.en,seen:P.seen,frei:P.frei,lager:P.lager,kinv:P.kinv,kl:P.kl,muenzN,geb:O.filter(o=>o.geb).map(o=>[o.deco,o.x,o.y,o.q||0,o.inv||0]),nat:O.filter(art).map(o=>[o.m||o.deco,o.x,o.y]),re:regrow.map(r=>[Math.max(1,Math.round(r.t-now)),r.art,r.ins])})}catch(e){}}
-function laden(){let d;try{d=JSON.parse(localStorage.klonk9||'null')}catch(e){}if(!d||!d.res||d.res.length!==MAT.length)return;P.dg=neuD();if(d.frei&&d.frei.bruecke&&!d.dg)P.samen=1;for(const k of['zeit','lochT','loch','samen','dg','w','lv','res','en','seen','frei','lager','kinv','kl'])if(d[k]!==undefined)P[k]=d[k];if(P.res[FI]){P.res[ES]+=P.res[FI]*2;P.res[FI]=0}delete P.seen.fisch;while(P.lv.length<5)P.lv.push(-1);muenzN=d.muenzN|0;P.hz=maxHz();if(P.frei.bruecke)brueckT=1;
+function laden(){let d;try{d=JSON.parse(localStorage.klonk9||'null')}catch(e){}if(!d||!d.res||d.res.length!==MAT.length)return;P.dg=neuD();if(d.frei&&d.frei.bruecke&&!d.dg)P.samen=1;for(const k of['zeit','lochT','loch','samen','dg','w','lv','res','en','seen','frei','lager','kinv','kl'])if(d[k]!==undefined)P[k]=d[k];if(P.res[FI]){P.res[ES]+=P.res[FI]*2;P.res[FI]=0}delete P.seen.fisch;if(P.dg&&!P.dg.tote)P.dg.tote={};while(P.lv.length<5)P.lv.push(-1);muenzN=d.muenzN|0;P.hz=maxHz();if(P.frei.bruecke)brueckT=1;
  if(d.nat){grid.clear();for(const[n,x,y]of d.nat)MAT.includes(n)?put(x,y,n,1):deco(n,x,y);for(const[t,k,i]of d.re)regrow.push({t:now+t,art:k,ins:i})}
  if(P.loch)deco('loch',...P.loch);for(const[n,x,y,q,inv]of d.geb||[]){if(!BAU[n])continue;if(inv&&inv[FI]){inv[ES]+=inv[FI]*2;inv[FI]=0}setze(n,x,y,true);const o=grid.get(key(x,y));o.q=q;if(inv)o.inv=inv}}
 // Brücke: erst Wasser, nach dem Freischalten begehbar
@@ -239,7 +239,7 @@ const gFrei=(x,y)=>x>M.grenze+24&&[[-8,-3],[8,-3],[-8,4],[8,4]].every(([a,b])=>i
 function gNeu(){for(let i=0;i<60;i++){const x=rnd(M.grenze+30,M.w-M.ox-40),y=rnd(M.oy+40,M.h-M.oy-40);if(gFrei(x,y)&&Math.hypot(x-P.x,y-P.y)>170&&Math.hypot(x-px(M.sp[0]),y-py(M.sp[1]))>130){gegner.push({x,y,vx:0,vy:0,hp:6,z:'lauf',t:rnd(.5,2),a:rnd(0,6.28),l:false,w:0,hurt:0});return}}}
 function autsch(dx,dy){if(P.inv>0||P.cheer>0)return;P.hz--;P.inv=1.2;P.kx=dx*190;P.ky=dy*190;P.swing=-1;angel=null;if(menuAuf)menu(false);tone(220,.25,.45,{type:'triangle',to:90});hiss(.12,.35,{f:900});chip(P.x,P.y,14,['#fff','#e4475b','#c6b3d0'],10,70);stop=Math.max(stop,.08*TUNE.stop.v);rumble(260,1,1);resT=3;
  if(P.hz<=0&&anz_()>1){const m=naechst(P.x,P.y+1e-6)===P?[...N.leute.values()][0]:naechst(P.x,P.y);P.hz=Math.ceil(maxHz()/2);P.inv=3.5;P.kx=P.ky=0;P.x=m.x;P.y=m.y;cam.x=P.x;cam.y=P.y;leT='';tone(196,.6,.3,{to:98});sag('Umgefallen! Dein Mitspieler hilft dir wieder hoch');return}
- if(P.hz<=0&&ebene){blend(()=>{P.hz=maxHz();P.inv=2;P.kx=P.ky=0;DK.dann=null;DK.zu=false;P.x=px(25);P.y=py(43);cam.x=P.x;cam.y=P.y;raum(KR.get('1,3'));sag('Autsch! Du bist am Eingang aufgewacht. Schlüssel und Tore bleiben')});P.inv=2;tone(196,.6,.3,{to:98});return}
+ if(P.hz<=0&&ebene){blend(()=>{P.hz=maxHz();P.inv=2;P.kx=P.ky=0;DK.dann=null;DK.zu=false;P.x=px(25);P.y=py(43);cam.x=P.x;cam.y=P.y;raum(KR.get('1,3'));sag('Autsch! Du bist am Eingang aufgewacht. Besiegte Monster bleiben weg')});P.inv=2;tone(196,.6,.3,{to:98});return}
  if(P.hz<=0){P.x=px(M.sp[0]);P.y=py(M.sp[1]);P.kx=P.ky=0;P.hz=maxHz();P.en=Math.max(P.en,50);P.inv=3;cam.x=P.x;cam.y=P.y;for(const g of gegner){g.z='lauf';g.t=2}tone(196,.6,.3,{to:98});sag('Autsch! Du bist im Lager aufgewacht. Verloren hast du nichts')}}
 function gTreffer(){let n=0;const l=Math.hypot(P.fx,P.fy)||1,fx_=P.fx/l,fy_=P.fy/l,r=P.w===2?40:30;for(const g of[...gegner]){if(!gegner.includes(g)||g.frisch>0)continue;const a=g.x-P.x,b=g.y-P.y,d=Math.hypot(a,b)||1,e=d-(g.r?g.r-9:0);if(e>r||(e>12&&(a*fx_+b*fy_)/d<(P.w===2?.0:.5)))continue;n++;trifft(g,schaden(),a/d,b/d)}return n}
 function gegnerTick(dt){if(!started)return;if(P.inv>0)P.inv-=dt;if(P.hz<maxHz()&&P.en>40&&(P.heil+=dt)>9){P.heil=0;P.hz++;leT='';tone(660,.15,.08,{type:'triangle',to:880})}
@@ -342,7 +342,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=12');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=13');return m.eigenerRaum}
 async function einladen(){begin();$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -385,7 +385,7 @@ const zahlen=(l,n,s=0)=>Array.from({length:n},(_,i)=>z_(Array.isArray(l)?l[i]:0,
 function nimmStand(w,H){const erst=!N.da1;if(erst){N.da1=true;begin();$('koopf').hidden=true;P.x=H.zx;P.y=H.zy+10;P.hz=5;banner('Zusammen los','Kisten, Münzen und Werkzeug gehören euch allen')}
  const n=z_(w.n);if(Math.abs(n-now)>1.2)now=n;else now+=(n-now)*.15;if(N.ack!==undefined||true){const a=w.ack&&z_(w.ack[N.ich]);N.q=N.q.filter(b=>b[0]>a)}
  const S=w.P||{},altRes=P.res;P.res=zahlen(w.R&&N.ich?w.R[N.ich]:0,MAT.length);P.lv=zahlen(S.lv,5,-1).map(v=>Math.max(-1,Math.min(4,v|0)));P.seen=menge(S.seen);P.frei=menge(S.frei);P.lager=menge(S.lager);P.kl=menge(S.kl);P.samen=z_(S.samen);P.loch=Array.isArray(S.loch)?zahlen(S.loch,2):null;P.kinv={};for(const k in S.kinv||{})if(Object.hasOwn(BAU,k)&&Array.isArray(S.kinv[k]))P.kinv[k]=S.kinv[k].map(l=>zahlen(l,MAT.length));
- const D=S.dg||{};P.dg={offen:menge(D.offen),schl:z_(D.schl),boss:z_(D.boss),kist:menge(D.kist),tot:menge(D.tot),ges:menge(D.ges),rot:!!D.rot,herz:z_(D.herz),fertig:z_(D.fertig)};
+ const D=S.dg||{};P.dg={offen:menge(D.offen),schl:z_(D.schl),boss:z_(D.boss),kist:menge(D.kist),tot:menge(D.tot),ges:menge(D.ges),rot:!!D.rot,herz:z_(D.herz),fertig:z_(D.fertig),tote:menge(D.tote)};
  if(!erst)P.res.forEach((v,i)=>{const d=v-altRes[i];if(d>0){pling(i);resT=2.8;texts.push({k:i,n:d,t:0,y:texts.length%3*11})}});forge=z_(w.f);
  const e=w.e?1:0;if(e!==ebene){wechselGast(e,H)}if(e&&typeof w.rk==='string'&&KR.has(w.rk)&&(!DK.r||DK.r.k!==w.rk)){const r=KR.get(w.rk),hier=wo();raum(r);if(hier!==r&&Array.isArray(w.an)){P.x=z_(w.an[0]);P.y=z_(w.an[1]);P.inv=Math.max(P.inv,1)}}
  // Dinge abgleichen. Was fehlt, ist gerade kaputtgegangen
@@ -429,7 +429,7 @@ const KD={"raeume":[[1,3,"Eingang",["T....t...t....T","...............","...o...
 const DUR=new Set;for(const[a,x,y,u,v]of KD.tueren){if(a==='v'){DUR.add(rk(x*RW+8,y*RH+11));DUR.add(rk(u*RW+8,v*RH));DUR.add(rk(u*RW+8,v*RH+1))}else{DUR.add(rk(x*RW+16,y*RH+6));DUR.add(rk(u*RW,v*RH+6))}}
 const MK={gx:51,gy:48,ox:0,oy:0,w:51*T,h:48*T,cw:4,sp:[25,42],gras:[],wasser:[],zellen:[],walk:[],br:[-9,-9,-99],grenze:-1};
 const KAMPF={'2,2':[['s',3,2],['s',11,2],['s',7,7],['f',2,4],['f',12,6]],'2,0':[['K',7,3]],'1,0':[['M',7,3]]},WELLE2=[['a',3,1],['a',11,7],['s',2,6],['p',12,2]];
-let ebene=0,gridK=new Map,DK={},blende=null,lochAus=true;const neuD=()=>({offen:{},schl:0,boss:0,kist:{},tot:{},ges:{},rot:true,herz:0,fertig:0});
+let ebene=0,gridK=new Map,DK={},blende=null,lochAus=true;const neuD=()=>({offen:{},schl:0,boss:0,kist:{},tot:{},ges:{},rot:true,herz:0,fertig:0,tote:{}});
 function landD(x,y){const a=Math.floor(x/T),b=Math.floor(y/T);if(DUR.has(rk(a,b)))return true;const r=KR.get(rk(a/RW|0,b/RH|0)),c=a%RW,d=b%RH;return!!r&&c>0&&c<16&&d>1&&d<11&&r.z[d-2][c-1]!=='v'}
 const wo=()=>KR.get(rk(P.x/T/RW|0,P.y/T/RH|0)),rx0=r=>r.x*RW+1,ry0=r=>r.y*RH+2;
 function kd(n,x,y,kz){deco(n,x,y);const o=grid.get(key(x,y));o.kz=kz||'fest';return o}
@@ -441,7 +441,7 @@ let bannerT=0;function banner(a,b){melde('banner',a,b);const e=$('banner'),B=doc
 // Ein Raum wird beim Betreten frisch aufgebaut: Gegner, Krüge und Blöcke sind wieder da, Gelöstes bleibt gelöst
 function raum(r){if(!r)return;DK.dann=null;const D=P.dg;DK.r=r;DK.boden=[];DK.zu=false;DK.welle=0;DK.kugeln.length=DK.wurz.length=DK.herz.length=0;DK.klang=null;DK.neu=0;gegner.length=0;grid.clear();D.ges[r.k]=1;$('boss').hidden=true;const X=rx0(r),Y=ry0(r),D_=D;
  r.z.forEach((z,b)=>[...z].forEach((c,a)=>{const x=X+a,y=Y+b;if(c==='T')kd('fackel0',x,y,'fackel');else if(c==='o')kd('saeule',x,y);else if(c==='t')kd('krug',x,y,'krug');else if(c==='b'&&!D_.offen.block)kd('block',x,y,'block');else if(c==='_')DK.boden.push({n:'platte',x,y});else if(c==='^')DK.boden.push({n:'stachel',x,y});else if('1234'.includes(c))kd('klang'+(c-1),x,y,'klang').nr=c-1;else if(c==='G')kd('gong',x,y,'gong');else if(c==='X')kd('kugel',x,y,'kugel');else if(c==='R'||c==='B')DK.boden.push({n:'sperr'+c,x,y});else if(c==='S')DK.boden.push({n:'hoch',x,y});
-  else if('sfpa'.includes(c)&&!KAMPF[r.k])wesen(c,x,y)}));
+  else if('sfpa'.includes(c)&&!KAMPF[r.k])stell(c,x,y)}));
  if(r.k==='0,2'&&D.offen.block)for(const f of DK.boden)if(f.n==='platte')kd('block',f.x,f.y);
  sperren();if(KAMPF[r.k]&&!D.tot[r.k])DK.lauer=true;else DK.lauer=false;truhe(r);tore();if(r.k==='1,0'&&D.tot['1,0'])DK.boden.push({n:'hoch',x:X+7,y:Y+5});hud()}
 function sperren(){for(const f of DK.boden)if(f.n[0]==='s'&&f.n[1]==='p'){const zu=(f.n==='sperrR')===P.dg.rot,k=key(f.x,f.y);if(zu)kd(f.n+'1',f.x,f.y);else grid.delete(k)}}
@@ -459,7 +459,9 @@ function wesen(c,x,y,frisch){const w=WE[c],g_={...w,hp:Math.round(w.hp*stark()),
 const kFrei=(g_,x,y)=>{const r=Math.min(g_.r,22);return[[-r,-4],[r,-4],[-r,5],[r,5],[0,-8]].every(([a,b])=>{const X=x+a,Y=y+b,c=Math.floor(X/T),d=Math.floor(Y/T);if(c%RW<1||c%RW>15||d%RH<2||d%RH>10)return false;if(g_.flug)return true;return landD(X,Y)&&!grid.has(key(c,d))})};
 function lauf(g_,vx,vy,dt){let zu=false;if(kFrei(g_,g_.x+vx*dt,g_.y))g_.x+=vx*dt;else zu=true;if(kFrei(g_,g_.x,g_.y+vy*dt))g_.y+=vy*dt;else zu=true;return zu}
 function herzchen(x,y,p){if(Math.random()<p)DK.herz.push({x,y,t:0})}
-function stirbt(g_){const i=gegner.indexOf(g_);if(i>=0)gegner.splice(i,1);const gr=g_.schwer?2.4:1;tone(700,.35,.16,{type:'square',to:160});hiss(.3,.35,{f:900,to:260});for(let k=0;k<gr;k++)dust(g_.x+rnd(-9,9)*gr,g_.y+rnd(-6,6)*gr,10);chip(g_.x,g_.y,10,KF_[g_.typ],12*gr,90);
+// Jeder Gegner hat einen festen Platz. Einmal besiegt, bleibt der Platz leer
+function stell(c,x,y,frisch){const s=[DK.r.k,c,x-rx0(DK.r),y-ry0(DK.r)].join();if(P.dg.tote[s])return null;const g_=wesen(c,x,y,frisch);if(c!=='M')g_.sid=s;return g_}
+function stirbt(g_){if(g_.sid)P.dg.tote[g_.sid]=1;const i=gegner.indexOf(g_);if(i>=0)gegner.splice(i,1);const gr=g_.schwer?2.4:1;tone(700,.35,.16,{type:'square',to:160});hiss(.3,.35,{f:900,to:260});for(let k=0;k<gr;k++)dust(g_.x+rnd(-9,9)*gr,g_.y+rnd(-6,6)*gr,10);chip(g_.x,g_.y,10,KF_[g_.typ],12*gr,90);
  if(!g_.schwer){herzchen(g_.x,g_.y,.28);if(Math.random()<.16)wirf(7,g_.x,g_.y,1)}
  if(g_.typ==='knoedel')for(const a of[-1,0,1]){const s=wesen('s',0,0,1);s.x=g_.x+a*16;s.y=g_.y;s.vx=a*140;s.z='flieg';s.t=.3}
  if(g_.typ==='mutter'){for(const q of[...gegner])if(q!==g_)stirbt(q);$('boss').hidden=true;P.cheer=0;stop=.35;for(let k=0;k<9;k++)setTimeout(()=>{if(ebene){dust(g_.x+rnd(-40,40),g_.y+rnd(-30,20),12);rums();sparks(g_.x+rnd(-30,30),g_.y,20,14)}},k*130)}}
@@ -522,8 +524,8 @@ const stachelAn=f=>{const u=(now+((f.x%2)*1.3))%2.6;return u<.9?2:u>2.2?1:0};
 function kTick(dt){if(!started)return;const D=P.dg;if(P.inv>0)P.inv-=dt;if(N.ziehe){N.ziehe=false;P.x=N.anker[0];P.y=N.anker[1];P.inv=Math.max(P.inv,1);}const r=wo();if(r&&r!==DK.r){const a=P.x-(rx0(r)-.0)*T,b=P.y-ry0(r)*T;if(a>3&&a<15*T-3&&b>-2&&b<9*T-4){N.anker=[r1(P.x),r1(P.y)];raum(r)}}
  for(const q of KR.values()){const z=q===DK.r?1:0;DK.hell[q.k]=(DK.hell[q.k]||0)+(z-(DK.hell[q.k]||0))*Math.min(1,dt*7)}
  const R0=DK.r,ix=P.x-rx0(R0)*T,iy=P.y-ry0(R0)*T;
- if(DK.lauer&&ix>26&&ix<15*T-26&&iy>16&&iy<9*T-24){DK.lauer=false;DK.zu=true;tore();rums();rumble(200,.9,.6);for(const[c,x,y]of KAMPF[R0.k])wesen(c,rx0(R0)+x,ry0(R0)+y,1);if(R0.k==='1,0'){banner('Mutter Knollrüssel','Mutter aller Wurzelferkel');$('boss').hidden=false;$('bn').textContent='Mutter Knollrüssel';gegner[0].z='schlaf';gegner[0].t=99;DK.dann={t:2,f:()=>{const m=gegner.find(q=>q.typ==='mutter');if(m){m.z='geht';m.t=.6;tone(90,1,.5,{type:'square',to:180});hiss(.8,.4,{f:300,to:900})}}}}else if(R0.k==='2,0')banner('Der dicke Knödel','Pass auf, wo er landet')}
- if(DK.zu&&!gegner.length&&!DK.dann){if(R0.k==='2,2'&&!DK.welle){DK.welle=1;for(const[c,x,y]of WELLE2)wesen(c,rx0(R0)+x,ry0(R0)+y,1);tone(220,.3,.25,{type:'square',to:330})}else{D.tot[R0.k]=1;DK.zu=false;DK.dann={t:R0.k==='1,0'?1.6:.5,f:()=>{tore();truhe(DK.r,1);sichern()}}}}
+ if(DK.lauer&&ix>26&&ix<15*T-26&&iy>16&&iy<9*T-24){DK.lauer=false;DK.zu=true;tore();rums();rumble(200,.9,.6);for(const[c,x,y]of KAMPF[R0.k])stell(c,rx0(R0)+x,ry0(R0)+y,1);if(R0.k==='1,0'){banner('Mutter Knollrüssel','Mutter aller Wurzelferkel');$('boss').hidden=false;$('bn').textContent='Mutter Knollrüssel';gegner[0].z='schlaf';gegner[0].t=99;DK.dann={t:2,f:()=>{const m=gegner.find(q=>q.typ==='mutter');if(m){m.z='geht';m.t=.6;tone(90,1,.5,{type:'square',to:180});hiss(.8,.4,{f:300,to:900})}}}}else if(R0.k==='2,0'&&gegner.length)banner('Der dicke Knödel','Pass auf, wo er landet')}
+ if(DK.zu&&!gegner.length&&!DK.dann){if(R0.k==='2,2'&&!DK.welle){DK.welle=1;for(const[c,x,y]of WELLE2)stell(c,rx0(R0)+x,ry0(R0)+y,1);tone(220,.3,.25,{type:'square',to:330})}else{D.tot[R0.k]=1;DK.zu=false;DK.dann={t:R0.k==='1,0'?1.6:.5,f:()=>{tore();truhe(DK.r,1);sichern()}}}}
  if(DK.dann){DK.dann.t-=dt;if(DK.dann.t<=0){const f=DK.dann.f;DK.dann=null;f()}}
  if(DK.fund){DK.fund.t+=dt;if(P.cheer<=0)DK.fund=null}
  // Klangspiel vormachen
@@ -544,7 +546,7 @@ function druck(dt){const D=P.dg,pv=[P.dir==='s'?(P.left?-1:1):0,P.dir==='s'?0:P.
 // Schwert schlägt Sporen zurück
 function abwehr(){let n=0;const l=Math.hypot(P.fx,P.fy)||1;for(const q of DK.kugeln){const a=q.x-P.x,b=q.y-P.y,d=Math.hypot(a,b);if(!q.rueck&&d<36&&(a*P.fx+b*P.fy)/(d*l)>-.1){q.rueck=1;const v=170;q.ab=1;let zx=P.fx/l,zy=P.fy/l,m=1e9;for(const g_ of gegner)if(g_.typ==='spuck'){const e=Math.hypot(g_.x-q.x,g_.y-q.y);if(e<m){m=e;zx=(g_.x-q.x)/e;zy=(g_.y-q.y)/e}}q.vx=zx*v;q.vy=zy*v;q.t=0;n++;if(gast())cmd('ku',q.id,Math.round(q.vx),Math.round(q.vy));tone(1200,.15,.25,{type:'square',to:1900});sparks(q.x,q.y,6,8);stop=Math.max(stop,.05)}}return n}
 function kAufgabe(){const D=P.dg,k=DK.r&&DK.r.k;if(DK.lauer||DK.zu)return k==='1,0'?'Lock sie gegen die Wand und hau zu, wenn sie taumelt':'Besiege alle Gegner';
- if(k==='0,2'&&!D.offen.block)return'Schieb beide Blöcke auf die Platten. Rausgehen setzt alles zurück';if(k==='0,1'&&!D.offen.klang)return DK.klang?(DK.klang.spiel>=0?'Schau und hör gut zu':`Spiel die Töne nach: ${DK.klang.i}/${DK.klang.seq.length}`):'Hau auf den Gong';if(k==='2,1')return'Die Kugeln schalten die roten und blauen Schranken um';if(k==='1,1'&&D.boss)return'Der große Schlüssel passt in die rote Tür';if(k==='1,3')return'Such den Weg nach unten. Dein Schwert ist die beste Hilfe';if(D.tot['1,0'])return D.kist['1,0']?'Nimm die Treppe nach draußen':'Öffne die große Truhe';return D.schl?'Du hast einen Schlüssel für eine verschlossene Tür':''}
+ if(k==='0,2'&&!D.offen.block)return'Schieb beide Blöcke auf die Platten. Rausgehen setzt alles zurück';if(k==='0,1'&&!D.offen.klang)return DK.klang?(DK.klang.spiel>=0?'Schau und hör gut zu':`Spiel die Töne nach: ${DK.klang.i}/${DK.klang.seq.length}`):'Hau auf den Gong';if(k==='2,1')return'Die Kugeln schalten die roten und blauen Schranken um';if(k==='1,1'&&D.boss)return'Der große Schlüssel passt in die rote Tür';if(k==='1,3')return'Such den Endboss. Dein Schwert ist die beste Hilfe';if(D.tot['1,0'])return D.kist['1,0']?'Nimm die Treppe nach draußen':'Öffne die große Truhe';return D.schl?'Du hast einen Schlüssel für eine verschlossene Tür':''}
 // ---------- Zeichnen im Dungeon
 function kBoden(){const im=kerkerIm;g.fillStyle='#0b0710';g.fillRect(camX,camY,W,H);const sx=Math.max(0,camX),sy=Math.max(0,camY),w=Math.min(M.w,camX+W)-sx,h=Math.min(M.h,camY+H)-sy;if(w>0&&h>0)g.drawImage(im,sx,sy,w,h,sx,sy,w,h);
  for(const f of DK.boden||[]){const X=px(f.x),Y=py(f.y);let n=f.n;if(n==='platte'){const b=grid.get(key(f.x,f.y));n+=b&&b.deco==='block'?1:0}else if(n==='stachel'){const u=stachelAn(f);n+=u===1?1:u}else if(n.startsWith('sperr')){if(grid.has(key(f.x,f.y)))continue;n+='0'}const a=A[n];g.drawImage(atlas,...a,Math.round(X-a[2]/2),Math.round(n==='hoch'?Y+13-a[3]:Y-12+(n.startsWith('stachel')?-2:0)),a[2],a[3])}
@@ -667,7 +669,7 @@ function loop(t){requestAnimationFrame(loop);let dt=Math.min(.033,(t-last)/1000|
 
 // ---------- Anzeige ----------
 let ic=[];
-const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=12);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
+const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=13);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
 const chips=c=>c.map((v,i)=>v?`<b class="${hab(i)<v?'no':''}"><i class="ic" style="${ic[i]}"></i>${hab(i)}/${v}</b>`:'').join('');
 function hud(p){MAT.forEach((m,i)=>{const e=$('r'+i);e.lastElementChild.textContent=P.res[i];e.classList.toggle('voll',platz(i)<=0);e.hidden=!P.seen[m]});if(p!==undefined){const e=$('r'+p);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
  const u=$('up');let html='';if(near){const d=near.deco,b=BAU[d];if(REZ[d]){const r=REZ[d],ok=kann(r.rein);html=`<span>${b.n}</span><small>${chips(r.rein)}<b>=&nbsp;<i class="ic" style="${ic[MAT.indexOf(r.raus)]}"></i></b></small><em>${near.q?near.q+' von '+r.max+' im Ofen. ':''}${ok?'Draufhauen legt nach':'Noch zu wenig Material'}</em>`}
@@ -763,14 +765,14 @@ $('start').onclick=e=>{begin()};
 for(const n of['touchend','pointerup','click','keydown'])addEventListener(n,()=>{if(started&&(!ac||ac.state!=='running'))audio()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 12, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 13, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,...bg]=await Promise.all(['atlas.png','kerker.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=12')));
+ [atlas,kerkerIm,...bg]=await Promise.all(['atlas.png','kerker.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=13')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
- ic=MAT.map(m=>{const a=A[bild(m)];return`background-image:url(atlas.png?v=12);background-size:${atlas.width*2}px;background-position:-${a[0]*2}px -${a[1]*2}px`});MAT.forEach((m,i)=>$('r'+i).firstElementChild.style.cssText=ic[i]);
+ ic=MAT.map(m=>{const a=A[bild(m)];return`background-image:url(atlas.png?v=13);background-size:${atlas.width*2}px;background-position:-${a[0]*2}px -${a[1]*2}px`});MAT.forEach((m,i)=>$('r'+i).firstElementChild.style.cssText=ic[i]);
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
 })();
 addEventListener('resize',size);
