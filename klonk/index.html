@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Spielbarer Anfang eines Pixelart-Sammelspiels: Ein Maulwurf mit Helm fällt Bäume, klopft Steine und seltenes Kupfer, sammelt Pilze, angelt und wehrt sich gegen kleine Wurzelferkel, aus deren Leder er Kleidung näht. Über ein Bauen-Menü stellt man Brenner, Schmiede und Amboss auf und macht die Werkzeuge in der Leiste unten besser. Abendliche Insel, top-down mit etwas Tiefe, für PC, Controller und Handy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:Px;src:url(font.woff2?v=28) format("woff2")}
+@font-face{font-family:Px;src:url(font.woff2?v=29) format("woff2")}
 :root{color-scheme:dark;--ink:#1f1b33;--pan:#2a2230;--hi:#ffc13d;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1e465d;color:#fff;font:19px/1.2 Px,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -88,18 +88,18 @@ body.vor #hit{display:none!important}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #how{max-width:560px}</style></head><body><script>
 // Ein fester Link: Liegt online eine neuere Fassung, wird sie einmal frisch geladen
-(function(){var hier='28';if(!/github\.io$/.test(location.hostname)||!/^\d+$/.test(hier))return;fetch('stand.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^\d+$/.test(t)||+t<=+hier||document.body.classList.contains('play'))return;var k='klonkNeu'+t;try{if(sessionStorage[k])return;sessionStorage[k]=1}catch(e){return}location.replace(location.pathname+'?'+t+location.hash)}).catch(function(){})})();
+(function(){var hier='29';if(!/github\.io$/.test(location.hostname)||!/^\d+$/.test(hier))return;fetch('stand.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^\d+$/.test(t)||+t<=+hier||document.body.classList.contains('play'))return;var k='klonkNeu'+t;try{if(sessionStorage[k])return;sessionStorage[k]=1}catch(e){return}location.replace(location.pathname+'?'+t+location.hash)}).catch(function(){})})();
 </script>
 <canvas id="c"></canvas>
 <div id="top"><div id="res"><span id="r0" hidden><i class="ic"></i><em>0</em></span><span id="r1" hidden><i class="ic"></i><em>0</em></span><span id="r2" hidden><i class="ic"></i><em>0</em></span><span id="r3" hidden><i class="ic"></i><em>0</em></span><span id="r4" hidden><i class="ic"></i><em>0</em></span><span id="r5" hidden><i class="ic"></i><em>0</em></span><span id="r6" hidden><i class="ic"></i><em>0</em></span><span id="r7" hidden><i class="ic"></i><em>0</em></span><span id="r8" hidden><i class="ic"></i><em>0</em></span></div>
 </div><div id="up"></div>
 <div id="rt"><button id="gear" class="px" aria-expanded="false">Regler</button></div>
-<div id="tune" class="px" hidden><p>Zum Testen: alle Werkzeuge aus</p><div id="lv"></div><button id="ein">Mitspieler einladen</button><button id="test"></button><button id="gib">20 von allem geben</button><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 28. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Neues Spiel anfangen</button></div>
+<div id="tune" class="px" hidden><p>Zum Testen: alle Werkzeuge aus</p><div id="lv"></div><button id="ein">Mitspieler einladen</button><button id="test"></button><button id="gib">20 von allem geben</button><div id="tt"><button id="snd">Ton 1</button><button id="snd2">Ton 2</button></div><button id="alt">Nur Ton 2 gehört? Tippen</button><p id="info">Version 29. Erst Ton 1 antippen, dann Ton 2</p><div id="sl"></div><button id="rs">Neues Spiel anfangen</button></div>
 <div id="stick"><i></i></div><div id="unten"><div id="ziel" aria-live="polite"></div><div id="reihe"><div><div id="herzen"></div><button id="hunger" aria-label="Essen"><span id="en"></span></button><div id="leiste"></div></div><button id="bau">Bauen</button></div></div><button id="rolle">Rolle</button><button id="hit">Klonk</button>
 <div id="blase" hidden></div><button id="skip" hidden>Überspringen</button><div id="bild" role="dialog" aria-label="Krümels Bild" hidden><img id="bi" alt="Ein mit Wachsmalern gemaltes Bild der Maulwurffamilie"><p id="bu"></p><button>Weiter</button></div><div id="banner" aria-live="polite"></div><div id="boss" hidden><span id="bn"></span><div><i id="bb"></i></div></div>
 <div id="menu" hidden><div id="karte" role="dialog" aria-label="Menü"><div id="kopf"><button id="t4">Kiste</button><button id="t0">Bauen</button><button id="t1">Freischalten</button><button id="t2">Ausrüstung</button><button id="t3">Rucksack</button></div><button id="zu" aria-label="Schließen">✕</button><div id="innen"><div id="zeile"><span id="titel"></span><span id="geld"></span></div><div id="liste"></div><div id="detail"></div></div></div></div>
 <div id="koopf" class="px" hidden><p id="kt" aria-live="polite"></p><div id="klink"><input id="kadr" readonly aria-label="Link zum Mitspielen"><button id="kteil">Link teilen</button></div><button id="kweg">Schließen</button></div>
 <button id="koopb">Zusammen spielen</button>
 <button id="start"><b>Losklopfen</b><span id="how"></span></button>
-<script src="game.js?v=28"></script>
+<script src="game.js?v=29"></script>
 </body></html>
