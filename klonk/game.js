@@ -3,6 +3,7 @@ const A={"mutter0":[0,0,132,112],"mutter1":[132,0,132,112],"mutter2":[264,0,132,
 const $=i=>document.getElementById(i), cv=$('c'), g=cv.getContext('2d',{alpha:false});
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Bilder einmal fertig entpackt halten, sonst entpackt der Browser sie mitten im Spiel neu und es hakt
+let ATU='atlas.png';const bildFest=async()=>{try{const c=document.createElement('canvas');c.width=atlas.width;c.height=atlas.height;c.getContext('2d').drawImage(atlas,0,0);const b=await new Promise(r=>c.toBlob(r)),u=URL.createObjectURL(b),i=new Image;await new Promise((r,x)=>{i.onload=r;i.onerror=x;i.src=u});ATU=u;window.ATI=i}catch(e){}};
 const load=s=>new Promise(r=>{const i=new Image;i.onload=()=>{if(window.createImageBitmap)createImageBitmap(i).then(r,()=>r(i));else r(i)};i.src=s});
 let atlas,white,kerkerIm,bg=[];
 
@@ -310,7 +311,7 @@ function abbauen(o){bauOeffnen();heb=o;bm=o.deco;BC.x=px(o.x);BC.y=py(o.y);bauBa
 // Steht man an einer Kiste, wandert alles von selbst hinein. Etwas Nahrung bleibt im Rucksack
 let einT=0,vollT=0;
 function einraeumen(dt){einT-=dt;if(einT>0||!started)return;const S_=[P,...N.leute.values()],ki=[...grid.values()].filter(o=>o.inv),da=(o,q)=>Math.hypot(px(o.x)-q.x,py(o.y)+8-q.y)<46;for(const o of ki)o.auf=S_.some(q=>da(o,q));if(bm)return;
- for(const q of S_){let i=-1;const k=ki.find(o=>da(o,q)&&(i=q.res.findIndex((v,i)=>i!==GELD&&v>(i===EI?3:0)&&o.inv[i]<BAU[o.deco].cap))>=0);if(!k)continue;{const n=Math.min(Math.ceil(q.res[i]/8),BAU[k.deco].cap-k.inv[i],q.res[i]-(i===EI?3:0));q.res[i]-=n;k.inv[i]+=n}k.hurt=.09;einT=.07;flug.push({k:i,x0:q.x,y0:q.y-14,x1:px(k.x),y1:py(k.y)-6,t:0});tone(330+Math.min(300,k.inv[i]*6),.07,q===P?.13:.05,{type:'triangle',to:220});if(q===P)resT=Math.max(resT,1);hud()}}
+ for(const q of S_){let i=-1;const k=ki.find(o=>da(o,q)&&(i=q.res.findIndex((v,i)=>i!==GELD&&v>(i===EI?3:0)&&o.inv[i]<BAU[o.deco].cap))>=0);if(!k)continue;{if(!(now-(q.einL||-9)<.5))q.einN=Math.max(1,Math.ceil(q.res.reduce((a,v,j)=>a+(j===GELD?0:v),0)/11));q.einL=now;const n=Math.min(q.einN,BAU[k.deco].cap-k.inv[i],q.res[i]-(i===EI?3:0));q.res[i]-=n;k.inv[i]+=n}k.hurt=.09;einT=.07;flug.push({k:i,x0:q.x,y0:q.y-14,x1:px(k.x),y1:py(k.y)-6,t:0});tone(330+Math.min(300,k.inv[i]*6),.07,q===P?.13:.05,{type:'triangle',to:220});if(q===P)resT=Math.max(resT,1);hud()}}
 // ---------- Gegner: Wurzelferkel ----------
 const gegner=[],maxHz=()=>3+(P.kl.weste?1:0)+(P.kl.ruestung?1:0)+(P.dg?P.dg.herz|0:0);let gT=6,slT=3,slRuf=0;
 const gFrei=(x,y,i1)=>(i1?x<M.grenze-12:x>M.grenze+24)&&[[-8,-3],[8,-3],[-8,4],[8,4]].every(([a,b])=>isLand(x+a,y+b)&&!grid.has(key(Math.floor((x+a-M.ox)/T),Math.floor((y+b-M.oy)/T))));
@@ -554,7 +555,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=45');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=46');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -943,7 +944,7 @@ function kDunkel(){for(const q of KR.values()){const a=1-(DK.hell[q.k]||0);if(a<
  let kx=X+48;for(let i=0;i<P.dg.schl;i++){spr('schluessel',kx,Y-2);kx+=15}if(P.dg.boss&&!P.dg.offen.boss)spr('schluesselB',kx,Y-2)}
 function kLicht(){if(feuerAn()){for(const[x,y]of glutKugeln())lampe(x,y,38,'#a0501c',.9);for(const f of DK.boden)if(f.n==='duese'&&duese(f)===2)lampe(px(f.x),py(f.y)-8,44,'#a0501c',.9)}for(const o of grid.values())if(o.kz==='fackel'){lampe(px(o.x),py(o.y)-6,74,'#8a5628',.85+Math.sin(now*9+o.ph)*.08)}else if(o.kz==='klang')lampe(px(o.x),py(o.y)-4,o.an>now?60:26,['#803038','#80702c','#305c80','#2c7050'][o.nr],1);else if(o.kz==='kugel')lampe(px(o.x),py(o.y)-4,34,P.dg.rot?'#803038':'#305c80',1);for(const f of DK.boden||[])if(f.n==='hoch')lampe(px(f.x),py(f.y),52,'#6a6048',1);for(const q of DK.kugeln)lampe(q.x,q.y,22,'#80304c',1);for(const q of gegner)if(q.typ==='raff'&&q.z==='faehrt')lampe(q.x+(q.l?-45:45),q.y-60,76,'#a07030',1);for(const q of DK.zon)lampe(q.x,q.y,Math.min(110,(q.r||30)*1.5|0),q.blau||q.a==='welle'?'#1c4a70':'#703018',.9)}
 // ---------- Das Loch auf der Insel
-function lochAuf(c){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1]]){const o=grid.get(key(c[0]+a,c[1]+b));if(o&&(art(o)||o.deco==='spalt')){if(art(o))nach(o);grid.delete(key(o.x,o.y));chip(px(o.x),py(o.y),8,COL.erde,14,90,1)}}P.loch=c.slice(0,2);deco('loch',...P.loch);const o=grid.get(key(...P.loch));o.born=now;lochAus=false;const X=px(c[0]),Y=py(c[1]);rums();krach();for(let i=0;i<4;i++)setTimeout(()=>{rums();dust(X+rnd(-20,20),Y+rnd(-14,14),8);chip(X,Y,6,COL.erde,16,110,1)},i*180);rumble(500,1,1);sag('Der Boden bricht auf! Da führt eine Treppe nach unten');hintT=6;sichern()}
+function lochAuf(c){for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1]]){const o=grid.get(key(c[0]+a,c[1]+b));if(o&&(art(o)||o.deco==='spalt')){if(art(o))nach(o);grid.delete(key(o.x,o.y));chip(px(o.x),py(o.y),8,COL.erde,14,90,1)}}P.loch=c.slice(0,2);deco('loch',...P.loch);const o=grid.get(key(...P.loch));o.born=now;lochAus=false;const X=px(c[0]),Y=py(c[1]);rums();krach();for(let i=0;i<4;i++)setTimeout(()=>{rums();dust(X+rnd(-20,20),Y+rnd(-14,14),8);chip(X,Y,6,COL.erde,16,110,1)},i*180);rumble(500,1,1);sag('Der Boden bricht auf! Da führt eine Leiter nach unten');hintT=6;sichern()}
 let spT=6;
 function lochTick(dt){P.zeit+=dt;if(!P.loch){if(szene>0||bm||menuAuf)return;let q=null;for(const o of gridW.values())if(o.deco==='spalt'){q=o;break}
   if(!q){if(P.zeit<300)return;const z=M.zellen.filter(q=>{if(q[2]!==1)return false;const d=Math.hypot(px(q[0])-P.x,py(q[1])-P.y);if(d<50||d>260)return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const o=grid.get(key(q[0]+a,q[1]+b));if(o&&(o.geb||o.deco==='leer'||/^(ranke|truhe)/.test(o.deco||'')))return false}return!grid.has(key(q[0],q[1]))&&isLand(px(q[0]),py(q[1])+30)});if(z.length)deco('spalt',...pick(z).slice(0,2));return}
@@ -1099,7 +1100,7 @@ function messung(){const e=$('mess');if($('tune').hidden)return;const p=N.ping?M
 
 // ---------- Anzeige ----------
 let ic=[];
-const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=45);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
+const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(${ATU});background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
 const chips=c=>c.map((v,i)=>v?`<b data-n="${NAME[MAT[i]]}" class="${hab(i)<v?'no':''}"><i class="ic" style="${ic[i]}"></i>${hab(i)}/${v}</b>`:'').join('');
 // Beschriftung: über Symbolen sofort, in der Welt, wenn die Maus kurz ruht
 let tipE=null,tipS='';function tip(t,x,y){const e=$('tip');if(!t){if(!e.hidden){e.hidden=true;tipS=''}return}if(tipS!==t){tipS=t;e.textContent=t;e.hidden=false;e._w=e.offsetWidth}e.style.transform=`translate(${Math.min(innerWidth-e._w-6,x+16)}px,${y>innerHeight-70?y-40:y+20}px)`}
@@ -1177,7 +1178,7 @@ function upListe(ins){const L=[],ab=(t,l)=>L.push([t,l.filter(Boolean)]),da=n=>s
  else{ab('Gebäude',[bau('esse'),bau('amboss',P.seen.barren||P.frei.amboss?'':'Mach erst einen Kupferbarren in der Schmiede'),bau('werkbank'),da('kiste2')?{k:'da:kiste2',b:BAU.kiste2,z:'fertig'}:{k:'zu:kiste2',b:BAU.kiste2,c:BAU.kiste2.cost,z:!steht('kiste')?'zu':kann(BAU.kiste2.cost)?'geht':'teuer',grund:'Öffne eine Lagerkiste, dort kannst du sie vergrößern'}]);ab('Werkzeug aus Kupfer',[0,1,2,3,4,5].map(cu));ab('Kleidung',[kl('rucksack'),kl('handschuh'),kl('stiefel'),kl('weste')]);ab('Extras',[kl('wucht'),kl('saege'),kl('koeder'),kl('klee'),kl('guertel')]);ab('Fundstücke',[fund_('stab',P.lv[5]>=0,'Zauberstab','Gefunden im alten Stollen','wi50'),fund_('h2',D.kist['2,8'],'Herzstück','Gefunden am Ende des Feuerlaufs','herzg'),fund_('h3',D.kist['0,5'],'Herzstück','Gefunden hinter der rissigen Wand','herzg')])}
  return L}
 const freiDa=()=>!ebene,freiGeht=()=>upListe(upInsel()).some(([,l])=>l.some(e=>e.z==='geht'));
-function freiMenu(){if(!started||ebene||szene>0||blende||V||V_bild)return;if(menuAuf&&menuTab===1){menu(false);return}bauZu();upIns=0;menuTab=1;if(menuAuf)tab(1);else menu(true)}
+function freiMenu(){if(!started||ebene||szene>0||blende||V||V_bild)return;if(menuAuf&&menuTab===1){menu(false);return}bauZu();menuTab=1;if(menuAuf)tab(1);else menu(true)}
 function rucksack(){if(!started||szene>0||blende||V)return;bauZu();if(menuAuf&&menuTab===3){menu(false);return}menuTab=3;if(menuAuf)tab(3);else menu(true)}
 function tab(i){if(i===0){bauOeffnen();return}menuTab=i;menuBau();if(inp.mode!=='touch')fokus(0,0);tone(560,.05,.08,{type:'triangle'})}
 // Auswahl wandert über das Raster: links und rechts ein Fach, hoch und runter eine Reihe
@@ -1223,10 +1224,19 @@ for(const n of['dragstart','selectstart'])document.addEventListener(n,e=>{if(!/^
 $('bkart').addEventListener('click',e=>{const b=e.target.closest('.bk');if(!b)return;audio();if(e.pointerType==='touch')inp.mode='touch';bauWahl(b.dataset.b);b.blur()});
 $('bx').onclick=()=>bauZu();$('b2').onclick=()=>{bauZu();menuTab=2;menu(true)};$('b3').onclick=()=>{bauZu();menuTab=3;menu(true)};
 $('bau').onclick=e=>{audio();if(e.pointerType==='touch')inp.mode='touch';taste();if(!menuAuf)e.currentTarget.blur()};
-$('gear').onclick=e=>{const t=$('tune');t.hidden=!t.hidden;$('gear').textContent=t.hidden?'Regler':'Schließen';$('gear').setAttribute('aria-expanded',!t.hidden);e.currentTarget.blur()};
+$('gear').onclick=e=>{const t=$('tune');t.hidden=!t.hidden;mst();$('gear').textContent=t.hidden?'Regler':'Schließen';$('gear').setAttribute('aria-expanded',!t.hidden);e.currentTarget.blur()};
 STUFE.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{audio();P.lv=P.lv.map(()=>i);hud();b.blur()};$('lv').append(b)});
 const tk=()=>$('test').textContent='Tempo: '+['schnell','mittel','langsam'][TEMPO];tk();$('test').onclick=e=>{TEMPO=(TEMPO+1)%3;try{localStorage.klonkTempo=TEMPO}catch(x){}tk();e.currentTarget.blur()};
-$('gib').onclick=e=>{if(gast())return;audio();MAT.forEach((m,i)=>{P.res[i]+=20;P.seen[m]=1});resT=3;hud();e.currentTarget.blur()};
+const MST=[
+ ['Grundausrüstung',()=>P.lv[2]>=0&&P.lv[3]>=0&&!!P.kl.klinge&&!!P.kl.ruestung,()=>{for(const i of[2,3])P.lv[i]=Math.max(0,P.lv[i]);P.kl.klinge=P.kl.ruestung=1}],
+ ['1. Dungeon geschafft',()=>!!P.dg.fertig,()=>{const D=P.dg;if(!P.loch){const sp=[...gridW.values()].find(o=>o.deco==='spalt'),z=M.zellen.filter(q=>{if(q[2]!==1||Math.hypot(px(q[0])-P.x,py(q[1])-P.y)<50||!isLand(px(q[0]),py(q[1])+30))return false;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)if(grid.has(key(q[0]+a,q[1]+b)))return false;return true});if(sp)lochAuf([sp.x,sp.y]);else if(z.length)lochAuf(pick(z).slice(0,2))}D.fertig=1;D.tot['1,0']=D.kist['1,0']=1;P.samen=1;P.lv[4]=Math.max(0,P.lv[4])}],
+ ['2. Insel frei',()=>!!P.frei.bruecke,()=>{P.frei.bruecke=1;brueckeBauen()}],
+ ['Kupferwerkzeug',()=>!!P.frei.werkbank&&P.lv.every(l=>l!==0),()=>{P.frei.esse=P.frei.amboss=P.frei.werkbank=1;P.seen.kupfer=P.seen.barren=P.seen.leder=1;P.lv=P.lv.map(l=>l<0?l:Math.max(1,l));for(const n of['rucksack','handschuh','stiefel','weste'])P.kl[n]=1}],
+ ['2. Dungeon geschafft',()=>!!P.dg.fertig2,()=>{const D=P.dg;D.offen.stollen=1;D.fertig2=1;for(const k of['1,5','2,8','0,5']){if(k!=='1,5'&&!D.kist[k])D.herz=(D.herz|0)+1;D.tot[k]=D.kist[k]=1}P.lv[5]=Math.max(1,P.lv[5]);for(const o of gridW.values())if(o.deco==='stollen')o.deco='stollen1'}],
+ ['Alle Extras',()=>['wucht','saege','koeder','klee','guertel'].every(n=>P.kl[n]),()=>{for(const n of['wucht','saege','koeder','klee','guertel'])P.kl[n]=1}]];
+const mst=()=>{$('mst').innerHTML=MST.map((m,i)=>`<button data-i="${i}" class="${m[1]()?'da':''}">${m[1]()?'✓ ':''}${m[0]}</button>`).join('')};
+$('mst').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.blur();if(gast()){sag('Das kann nur, wer eingeladen hat');return}if(!started||V||ebene||szene>0||blende){sag('Das geht nur draußen auf der Insel');return}audio();let neu_=0;for(let i=0;i<=+b.dataset.i;i++)if(!MST[i][1]()){MST[i][2]();neu_=1}if(!neu_)return;P.hz=maxHz();leT=signF='';fanfare();sag('Meilenstein: '+MST[b.dataset.i][0]);hud();sichern();mst()};
+$('gib').onclick=e=>{if(gast())return;audio();MAT.forEach((m,i)=>{P.res[i]+=100;P.seen[m]=1});resT=3;hud();e.currentTarget.blur()};
 const slide=()=>{$('sl').innerHTML=Object.entries(TUNE).map(([k,t])=>`<label for="s_${k}">${t.n}<output id="o_${k}">${Math.round(t.v*100)} %</output></label><input type="range" id="s_${k}" min="${k==='speed'?50:0}" max="${k==='vol'||k==='mus'?100:k==='speed'?200:250}" value="${Math.round(t.v*100)}">`).join('')};
 const def=Object.fromEntries(Object.entries(TUNE).map(([k,t])=>[k,t.v]));
 $('sl').addEventListener('input',e=>{const k=e.target.id.slice(2);TUNE[k].v=e.target.value/100;$('o_'+k).textContent=e.target.value+' %';if(k==='vol'&&out)out.gain.value=TUNE.vol.v*.7;if(k==='mus'&&musG)musG.gain.value=TUNE.mus.v*MUL});
@@ -1243,14 +1253,14 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 45, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 46, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=45')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=46')));await bildFest();
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
- ic=MAT.map(m=>{const a=A[bild(m)],k=1.25;return`width:${a[2]*k}px;height:${a[3]*k}px;background-image:url(atlas.png?v=45);background-size:${atlas.width*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px`});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('herzen').dataset.n='Herzen';
+ ic=MAT.map(m=>{const a=A[bild(m)],k=1.25;return`width:${a[2]*k}px;height:${a[3]*k}px;background-image:url(${ATU});background-size:${atlas.width*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px`});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('herzen').dataset.n='Herzen';
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
 })();
 addEventListener('resize',size);
