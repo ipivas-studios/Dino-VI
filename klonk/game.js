@@ -194,7 +194,7 @@ function target(){
  if(maus){const mx=inp.mx+camX,my=inp.my+camY;fx_=mx-P.x;fy_=my-(P.y-4);let o=null;
   for(let y=here[1]-3;y<=here[1]+3;y++)for(let x=here[0]-3;x<=here[0]+3;x++){const q=grid.get(key(x,y));if(!q||!treff(q)||rand(q,cx,cy)>1.35)continue;const a=A[q.deco?(q.deco==='esse'?'esse0':q.deco==='leer'?'stein0_0':q.deco):q.s+0];if(!a)continue;const w=Math.max(T,Math.min(a[2],baum(q)?40:a[2]))/2+2,X=px(x),Y=py(y);if(Math.abs(mx-X)<w&&my<Y+15&&my>Y+13-a[3]&&(!o||y>o.y))o=q}
   if(o)return[o.x,o.y]}
- const fl=Math.hypot(fx_,fy_)||1;fx_/=fl;fy_/=fl;let best=null,bs=-9;for(let y=here[1]-2;y<=here[1]+2;y++)for(let x=here[0]-2;x<=here[0]+2;x++){const o=grid.get(key(x,y));if(!o||!treff(o))continue;const dx=x+.5-cx,dy=y+.5-cy,d=Math.hypot(dx,dy)||.01,r=rand(o,cx,cy);if(r>.95)continue;const w=(dx*fx_+dy*fy_)/d;if(w<(d<.95?-.15:.3))continue;const s=w-r*.7-(farn(o)?.12:0)-(o.geb?.05:0);if(s>bs){bs=s;best=[x,y]}}
+ const fl=Math.hypot(fx_,fy_)||1;fx_/=fl;fy_/=fl;let best=null,bs=-9;for(let y=here[1]-2;y<=here[1]+2;y++)for(let x=here[0]-2;x<=here[0]+2;x++){const o=grid.get(key(x,y));if(!o||!treff(o))continue;const dx=x+.5-cx,dy=y+.5-cy,d=Math.hypot(dx,dy)||.01,r=rand(o,cx,cy);if(r>.95)continue;const w=(dx*fx_+dy*fy_)/d;if(w<(d<.95?-.15:.3))continue;const s=w-r*.7-(farn(o)?.12:0)-(o.geb?.05:0)-(o.inv?.27:0);if(s>bs){bs=s;best=[x,y]}}
  if(best)return best;const ax=Math.abs(fx_)>Math.abs(fy_);return[here[0]+(ax?Math.sign(fx_):0),here[1]+(ax?0:Math.sign(fy_))]}
 function area(c){const o=[c];if(P.w===0&&P.lv[0]>=3){const here=[Math.floor((P.x-M.ox)/T),Math.floor((P.y-4-M.oy)/T)],a=c[0]-here[0],b=c[1]-here[1];o.push(Math.abs(a)>=Math.abs(b)?[c[0]+(Math.sign(a)||1),c[1]]:[c[0],c[1]+Math.sign(b)])}return o}
 const D4=()=>P.dir==='d'?[0,1]:P.dir==='u'?[0,-1]:[P.left?-1:1,0];
@@ -211,9 +211,11 @@ function hammer(o){o.hurt=.12;stop=Math.max(stop,.045*TUNE.stop.v);rumble(80,.6,
  if(!canUp()){tone(520,.2,.16);tone(1310,.3,.08,{rev:1});tone(140,.09,.4,{to:70});sparks(px(o.x),py(o.y)+4,16,3);nope=.35;return}
  if(o.fuer!==P.w){o.fuer=P.w;forge=0}forge++;klonk('gold',forge/4);sparks(px(o.x),py(o.y)+4,17,16);if(forge>=4){forge=0;const n=naechste();zahl(n.cost);P.lv[P.w]=n.t;hud();party(o);sag(wzName(P.w,n.t)+'! '+(n.t===1&&KUPFER[P.w]||''));hintT=7}hud()}
 // Ofen: jeder Schlag legt eine Ladung nach
+// Woher kommt das Material? Erst aus dem Rucksack, der Rest fliegt sichtbar aus der Kiste
+function quellen(c){const L=[],K_=[...gridW.values()].filter(o=>o.inv).map(o=>({o,inv:o.inv.slice()}));c.forEach((v,i)=>{let r=P.res[i];for(let n=0;n<v;n++){if(r>0){r--;L.push([i,P.x,P.y-14]);continue}const k=K_.find(k=>k.inv[i]>0);if(k){k.inv[i]--;L.push([i,px(k.o.x),py(k.o.y)-4,k.o])}else L.push([i,P.x,P.y-14])}});return L}
 function nachlegen(o){const r=REZ[o.deco],X=px(o.x)+(o.deco==='esse'?T/2:0),Y=py(o.y);o.hurt=.12;stop=Math.max(stop,.03*TUNE.stop.v);
  if(o.q>=r.max||!kann(r.rein)){dull();nope=.35;if(o.q>=r.max)sag('Der Ofen ist voll');return}
- zahl(r.rein);o.q++;r.rein.forEach((v,i)=>{for(let n=0;n<v;n++)flug.push({k:i,x0:P.x,y0:P.y-14,x1:X,y1:Y-4,t:-n*.07})});tone(260+o.q*40,.1,.2,{type:'triangle'});hiss(.12,.2,{f:700});rumble(50,.3,.3);resT=2.8;hud()}
+ const Q=quellen(r.rein);zahl(r.rein);o.q++;Q.forEach(([i,x,y,k],n)=>{flug.push({k:i,x0:x,y0:y,x1:X,y1:Y-4,t:-n*.07});if(k)k.hurt=.1});tone(260+o.q*40,.1,.2,{type:'triangle'});hiss(.12,.2,{f:700});rumble(50,.3,.3);resT=2.8;hud()}
 function oefen(dt){for(const o of grid.values()){const r=REZ[o.deco];if(!r)continue;const X=px(o.x)+(o.deco==='esse'?T/2:0),Y=py(o.y),d=Math.hypot(X-P.x,Y-P.y);o.an=o.q>0;if(!o.an){o.p=0;continue}const hs_=o.heiss>now;o.p+=dt*(hs_?2:1);if(hs_&&Math.random()<dt*22)parts.push({x:X+rnd(-9,9),y:Y+10,z:rnd(8,26),vx:rnd(-12,12),vy:0,vz:rnd(50,110),c:pick(COL.glut),s:2,l:rnd(.3,.7),t:0,sp:2});
   if(Math.random()<dt*6)parts.push({x:X+rnd(-6,6),y:Y+10,z:rnd(6,16),vx:rnd(-6,10),vy:0,vz:rnd(40,75),c:pick(COL.glut),s:1,l:rnd(.4,.9),t:0,sp:2});
   if(Math.random()<dt*3)fx.push({k:'dust',x:X+rnd(-3,3),y:Y-(o.deco==='esse'?50:28),vx:rnd(2,8),vy:-14,r:rnd(2,4),t:0,l:rnd(.7,1.2)});
@@ -466,7 +468,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=23');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=24');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -897,10 +899,10 @@ function loop(t){requestAnimationFrame(loop);let dt=Math.min(.033,(t-last)/1000|
 
 // ---------- Anzeige ----------
 let ic=[];
-const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=23);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
+const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=24);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
 const chips=c=>c.map((v,i)=>v?`<b class="${hab(i)<v?'no':''}"><i class="ic" style="${ic[i]}"></i>${hab(i)}/${v}</b>`:'').join('');
 function hud(p){MAT.forEach((m,i)=>{const e=$('r'+i);e.lastElementChild.textContent=P.res[i];e.classList.toggle('voll',platz(i)<=0);e.hidden=!P.seen[m]});if(p!==undefined){const e=$('r'+p);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
- const u=$('up');let html='';if(near){const d=near.deco,b=BAU[d];if(REZ[d]){const r=REZ[d],ok=kann(r.rein);html=`<span>${b.n}</span><small>${chips(r.rein)}<b>=&nbsp;<i class="ic" style="${ic[MAT.indexOf(r.raus)]}"></i></b></small><em>${near.q?near.q+' von '+r.max+' im Ofen. ':''}${ok?'Draufhauen legt nach':'Noch zu wenig Material'}</em>${P.lv[5]>=0&&!(near.heiss>now)?'<em>Feuer vom Zauberstab macht ihn doppelt so schnell</em>':''}`}
+ const u=$('up');let html='';if(near){const d=near.deco,b=BAU[d];if(REZ[d]){const r=REZ[d],ok=kann(r.rein);html=`<span>${b.n}</span><small>${chips(r.rein)}<b>=&nbsp;<i class="ic" style="${ic[MAT.indexOf(r.raus)]}"></i></b></small><em>${near.q?near.q+' von '+r.max+' im Ofen. ':''}${ok?(r.rein.some((v,i)=>v>P.res[i])?'Draufhauen holt es aus der Kiste':'Draufhauen legt nach'):'Noch zu wenig Material'}</em>${P.lv[5]>=0&&!(near.heiss>now)?'<em>Feuer vom Zauberstab macht ihn doppelt so schnell</em>':''}`}
   else if(near.inv){const l=near.inv.map((v,i)=>v?`<b><i class="ic" style="${ic[i]}"></i>${v}</b>`:'').join('');html=`<span>${b.n}</span><small>${l||'Noch leer'}</small><em>${inp.mode==='pad'?'Y':inp.mode==='touch'?'„Öffnen“':'E'} öffnet die Kiste</em>`}
   else if(d==='werkbank')html=`<span>Werkbank</span><em>Draufhauen öffnet die Extras für deine Werkzeuge</em>`;
   else if(d==='amboss'){const n=naechste();html=!n?`<span>${wzName(P.w,P.lv[P.w])}</span><em>Besser geht es nicht</em>`:!n.cost?`<span>${wzName(P.w,n.t)}</span><em>${STUFE[n.t]} gibt es erst auf einer anderen Insel</em>`:`<span>${wzName(P.w,n.t)}</span><small>${chips(n.cost)}</small>${n.t===1&&KUPFER[P.w]?`<em>${KUPFER[P.w]}</em>`:''}<em>${canUp()?(forge?'Weiter! '+forge+' von 4':'Hau mit '+(P.w===2||P.w>3?'dem ':'der ')+WZ[P.w].n+' drauf'):'Noch zu wenig Material'}</em>`}}
@@ -1011,14 +1013,14 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 23, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 24, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=23')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=24')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
- ic=MAT.map(m=>{const a=A[bild(m)];return`background-image:url(atlas.png?v=23);background-size:${atlas.width*2}px;background-position:-${a[0]*2}px -${a[1]*2}px`});MAT.forEach((m,i)=>$('r'+i).firstElementChild.style.cssText=ic[i]);
+ ic=MAT.map(m=>{const a=A[bild(m)];return`background-image:url(atlas.png?v=24);background-size:${atlas.width*2}px;background-position:-${a[0]*2}px -${a[1]*2}px`});MAT.forEach((m,i)=>$('r'+i).firstElementChild.style.cssText=ic[i]);
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
 })();
 addEventListener('resize',size);
