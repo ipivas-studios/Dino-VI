@@ -523,7 +523,7 @@ function himmel(){const u=P.uhr%TAG;let i=0;while(HIM[i+1][0]<u)i++;const[a,x]=H
 // Regen kommt abschnittsweise: jeder Abschnitt von 100 Sekunden hat eine feste Wetterlage
 const regen=()=>{const n=Math.floor(P.uhr/100),h=Math.abs(Math.sin(n*12.9898+4.1)*43758.5453)%1,t=P.uhr%100;return n>1&&h<.27?Math.min(1,t/9,(100-t)/9):0};
 let regenG=null,ambT=3,regenSag=0;
-function stimmung(dt){if(!started||V)return;if(!gast()||N.da1)P.uhr+=dt;nass+=((ebene?0:regen())-nass)*Math.min(1,dt*2);musik();umgebung(dt);
+function stimmung(dt){if(!started||V)return;if(!gast()||N.da1)P.uhr+=dt;nass+=((ebene?0:regen())-nass)*Math.min(1,dt*2);umgebung(dt);
  if(ac){if(!regenG){const s=ac.createBufferSource(),b=ac.createBiquadFilter();regenG=ac.createGain();s.buffer=noiseB;s.loop=true;b.type='lowpass';b.frequency.value=750;b.Q.value=.2;regenG.gain.value=0;s.connect(b);b.connect(regenG);regenG.connect(out);s.start()}regenG.gain.value=(P.x>MW.grenze2&&!ebene?0:nass)*.014;if(nass>.1&&!(P.x>MW.grenze2&&!ebene)&&Math.random()<dt*9*nass){const v=vM;vM=1;tone(rnd(620,1500),rnd(.05,.1),rnd(.006,.02),{to:rnd(1100,1900),rev:.9});vM=v}}
  if(nass>.6&&!regenSag&&P.lv[3]>=0){regenSag=1;sag('Bei Regen beißen die Fische schneller')}
  if(ebene)return;tiere(dt);if((ambT-=dt)<=0){ambT=rnd(2.2,6);const v=vM;vM=.75*TUNE.amb.v;if(dunkel()>.5){if(Math.random()<.75){const f=rnd(3900,4500);for(let i=0;i<4;i++)tone(f,.035,.035,{at:i*.07})}else{tone(392,.3,.07,{at:0,rev:1});tone(330,.5,.08,{at:.38,rev:1})}}else if(nass<.3){if(Math.random()<.6){const f=rnd(2100,3000),n=2+(Math.random()*4|0);for(let i=0;i<n;i++)tone(f*(1+(i%2)*.18),.07,.035,{at:i*.11,to:f*(1.15+(i%2)*.1),rev:1})}else hiss(1.6,.035,{f:500,to:1100,q:.4,att:.7})}vM=v}}
@@ -557,38 +557,50 @@ const LI={
  boss:{t:.19,a:['Am','Am','F','E','Am','Dm','F','E'],m:'69.72.7672 76.81.76.. 77.76.7472 71.68.64.. 81.79.7677 77.74.69.. 72.69.7276 80.76.71..'},
  tief:{t:.31,a:['Am','Am','F','E','Am','C','Dm','E','F','C','Am','Em','F','Dm','E','Am'],m:'69..72..71. 69..76.... 77..76.72.. 71..68.... 69.72.76... 79..76.72.. 74..77.74.. 76..71.68.. 81..77.72.. 79..76.72.. 76.72.69... 71....... 72.77.81... 77.74.69... 71.74.76.80. 81.......'}};
 // Linke Hand: Bass, Quinte, Farbton, Terz oben, Oktave
+// Überleitung im letzten Takt: Akkord und Töne, die zurück zum ersten Takt führen
+const TU={eins:'Bm',zwei:'B',tief:'E'},UE={eins:[0,0,0,0,74,0,72,0],zwei:[0,0,0,0,71,0,75,0],tief:[0,0,0,0,0,76,71,68]};
 const AK={G:[43,50,57,59,62],Em:[40,47,52,55,59],C:[36,43,50,52,55],D:[38,45,52,54,57],Am:[45,52,57,60,64],B:[47,54,57,63,66],Bm:[47,54,57,62,66],F:[41,48,55,57,60],E:[40,47,52,56,59],Dm:[38,45,50,53,57]};
 const TER={G:[67,71,74],Em:[64,67,71],C:[64,67,72],D:[66,69,74],Am:[64,69,72],B:[66,69,75],Bm:[66,71,74],F:[65,69,72],E:[64,68,71],Dm:[65,69,74]};
 const notenT=s=>{const r=[];for(let i=0;i<s.length;)if(s[i]==='.'){r.push(0);i++}else{r.push(+s.substr(i,2));i+=2}while(r.length<8)r.push(0);return r.slice(0,8)};for(const k in LI)LI[k].m=LI[k].m.split(' ').map(notenT);
 const hz=m=>440*Math.pow(2,(m-69)/12);
 const lesen=(s,f)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);try{const p=ac.decodeAudioData(u.buffer,f,()=>{});p&&p.catch&&p.catch(()=>{})}catch(e){}};
-function streichLaden(){if(stT||!window.STREICH||!ac)return;stT={v:[],c:[]};for(const a in STREICH)for(const k in STREICH[a])lesen(STREICH[a][k],q=>stT[a].push([+k,q]))}
+function streichLaden(){if(stT||!window.STREICH||!ac)return;stT={v:[],c:[]};for(const a in STREICH)for(const k in STREICH[a])lesen(STREICH[a][k],q=>stT[a].push([+k,rund(q,a==='v'?2.6:1.25,a==='v'?.9:.45)]))}
+function rund(b,P_,x){const r=b.sampleRate,e=Math.min(b.length-1,(.12+P_)*r|0),n=x*r|0,s0=(.12*r|0)+n;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const u=i/n*Math.PI/2;d[e-n+i]=d[e-n+i]*Math.cos(u)+d[s0-n+i]*Math.sin(u)}}b.s0=s0/r;b.e0=e/r;return b}
 // Streicher: zwei leicht verstimmte Stimmen, langsam an- und abschwellend. a: 'v' Geige, 'c' Cello
-function streich(a,m,t,len,v,an=.7){const L=stT&&stT[a];if(!L||!L.length)return;let b=null;for(const q of L)if(!b||Math.abs(q[0]-m)<Math.abs(b[0]-m))b=q;t=Math.max(ac.currentTime,t);const e=ac.createGain(),f=ac.createBiquadFilter(),P_=a==='v'?2.6:1.25;if(muL!=='boss'){v*=.72;if(muL!=='tief')an=Math.max(an,a==='v'?1.5:1)}f.type='lowpass';f.frequency.value=a==='v'?1050+v*5200:950;f.Q.value=.1;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*.75,t+Math.min(an,len*.45));e.gain.linearRampToValueAtTime(v,t+Math.max(an,len*.7));e.gain.setTargetAtTime(0,t+len,.38);f.connect(e);e.connect(musG);
- for(const[c,p]of a==='v'?[[-6,-.35],[5,.3]]:[[0,-.1]]){const s=ac.createBufferSource();s.buffer=b[1];s.loop=true;s.loopStart=.12;s.loopEnd=.12+P_;s.playbackRate.value=Math.pow(2,(m-b[0]+c/100)/12);if(ac.createStereoPanner){const q=ac.createStereoPanner();q.pan.value=p;s.connect(q);q.connect(f)}else s.connect(f);s.start(t,.12+Math.random()*P_*.8);s.stop(t+len+2.2)}}
+function streich(a,m,t,len,v,an=.7){const L=stT&&stT[a];if(!L||!L.length)return;let b=null;for(const q of L)if(!b||Math.abs(q[0]-m)<Math.abs(b[0]-m))b=q;t=Math.max(ac.currentTime,t);const e=ac.createGain(),f=ac.createBiquadFilter(); if(muL!=='boss'){v*=.72;if(muL!=='tief')an=Math.max(an,a==='v'?1.5:1)}f.type='lowpass';f.frequency.value=a==='v'?1050+v*5200:950;f.Q.value=.1;e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(v*.75,t+Math.min(an,len*.45));e.gain.linearRampToValueAtTime(v,t+Math.max(an,len*.7));e.gain.setTargetAtTime(0,t+len,.38);f.connect(e);e.connect(muB||musG);
+ for(const[c,p]of a==='v'?[[-6,-.35],[5,.3]]:[[0,-.1]]){const s=ac.createBufferSource();s.buffer=b[1];s.loop=true;s.loopStart=b[1].s0;s.loopEnd=b[1].e0;s.playbackRate.value=Math.pow(2,(m-b[0]+c/100)/12);if(ac.createStereoPanner){const q=ac.createStereoPanner();q.pan.value=p;s.connect(q);q.connect(f)}else s.connect(f);s.start(t,b[1].s0+Math.random()*(b[1].e0-b[1].s0)*.8);s.stop(t+len+2.2)}}
 function klavLaden(){streichLaden();if(klT||!window.KLAVIER||!ac)return;klT=[];for(const k in KLAVIER){const b=atob(KLAVIER[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const da=q=>klT.push([+k,q]);try{const p=ac.decodeAudioData(u.buffer,da,()=>{});p&&p.catch&&p.catch(()=>{})}catch(e){}}}
 // Eine Taste: v 0 bis 1 ist die Anschlagstärke, leise klingt auch dunkler. Tiefe Töne sitzen links, hohe rechts
 function klavTon(m,t,len,v){let b=null;for(const q of klT)if(!b||Math.abs(q[0]-m)<Math.abs(b[0]-m))b=q;if(!b)return;t=Math.max(ac.currentTime,t+Math.random()*.012);v*=.93+Math.random()*.14;
  const s=ac.createBufferSource(),e=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b[1];s.playbackRate.value=Math.pow(2,(m-b[0])/12);f.type='lowpass';f.frequency.value=Math.min(13000,2200+hz(m)*3+v*v*9000);f.Q.value=.3;
- e.gain.setValueAtTime(v*v*.5+v*.35,t);e.gain.setValueAtTime(v*v*.5+v*.35,t+len);e.gain.setTargetAtTime(0,t+len,.16);s.connect(f);f.connect(e);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-.45,Math.min(.45,(m-64)/60));e.connect(p);p.connect(musG)}else e.connect(musG);s.start(t);s.stop(t+len+1.1)}
+ e.gain.setValueAtTime(v*v*.5+v*.35,t);e.gain.setValueAtTime(v*v*.5+v*.35,t+len);e.gain.setTargetAtTime(0,t+len,.16);s.connect(f);f.connect(e);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-.45,Math.min(.45,(m-64)/60));e.connect(p);p.connect(muB||musG)}else e.connect(muB||musG);s.start(t);s.stop(t+len+1.1)}
 function musBau(){musG=ac.createGain();musG.gain.value=TUNE.mus.v*MUL;const r=ac.sampleRate,ir=ac.createBuffer(2,r*2.3|0,r);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const q=i/d.length;l+=((Math.random()*2-1)-l)*(.55-.42*q);d[i]=i<r*.018?0:l*Math.pow(1-q,3.2)}}
  muHall=ac.createConvolver();muHall.buffer=ir;const w=ac.createGain();w.gain.value=.34;musG.connect(out);musG.connect(muHall);muHall.connect(w);w.connect(out);muT=ac.currentTime+1}
+setInterval(()=>{if(started&&!V)musik()},90);
 function musik(){if(!ac||ac.state!=='running')return;if(!musG)musBau();klavLaden();if(!klT||klT.length<10||!window.STREICH||stT.v.length<8)return;
- const l=ebene?(DK.zu&&DK.r&&isB(DK.r.k)?'boss':'tief'):P.x<M.grenze?'eins':P.x<MW.grenze2?'zwei':'drei',c=ac.currentTime;if(l!==muL){muL=l;muN=0;muT=Math.max(muT,c)+(l==='boss'?.25:1.1)}if(muT<c-.5)muT=c+.05;if(TUNE.mus.v<.01)return;
- while(muT<c+.2){noteSatz(l,!ebene&&dunkel()>.5);}}
-function noteSatz(l,na){const L_=LI[l],N_=L_.a.length,b=Math.floor(muN/8)%N_,i=muN%8,ak=L_.a[b],A_=AK[ak],ru=Math.floor(muN/8/N_)%3,mel=L_.m[b][i],ende=b%8===7&&i>4&&l!=='boss',st=L_.t*(na?1.3:1)*(ende?1.06+.05*(i-4):1),rest=(8-i)*st,w=(na?.68:1)*(.94+.08*Math.sin(b*1.57+i*.2));
+ const wo_=ebene?(DK.zu&&DK.r&&isB(DK.r.k)?'boss':'tief'):P.x<M.grenze?'eins':P.x<MW.grenze2?'zwei':'drei',c=ac.currentTime;
+ // Auf der Brücke erst wechseln, wenn man wirklich drüben bleibt. In den Dungeon und zum Boss geht es sofort
+ let l=wo_;if(muL&&wo_!==muL){const insel=x=>x==='eins'||x==='zwei'||x==='drei';if(insel(wo_)&&insel(muL)){if(muWo!==wo_){muWo=wo_;muWt=c}if(c-muWt<3.5)l=muL}}else muWo='';
+ if(l!==muL)wechsel(l,c);if(muT<c-.3){muT=c+.06}if(TUNE.mus.v<.01)return;
+ // Nachts wird es ganz allmählich langsamer und leiser, nicht mitten im Takt
+ const zn=!ebene&&dunkel()>.5?1:0;while(muT<c+.55){muNa+=Math.max(-.02,Math.min(.02,zn-muNa));noteSatz(l,muNa)}}
+// Jedes Lied hat seinen eigenen Regler. Beim Wechsel blendet das alte sanft aus, das neue fängt dort an, wo man es verlassen hat
+let muB=null,muWo='',muWt=0,muNa=0;const muPos={};
+function wechsel(l,c){const schnell=l==='boss'||muL==='boss',aus=schnell?.5:2.6;if(muL&&muL!=='boss')muPos[muL]=Math.max(0,Math.floor(muN/16)*16);if(muB){const a=muB;a.gain.cancelScheduledValues(c);a.gain.setValueAtTime(a.gain.value,c);a.gain.linearRampToValueAtTime(0,c+aus);setTimeout(()=>a.disconnect(),aus*1000+400)}
+ muB=ac.createGain();muB.connect(musG);if(muL){muB.gain.setValueAtTime(schnell&&l==='boss'?.5:.0001,c);muB.gain.linearRampToValueAtTime(1,c+(schnell?.4:2.2))}muT=c+(muL?(schnell?.15:.9):Math.max(.1,muT-c));muL=l;muN=l==='boss'?0:muPos[l]||0;muWo=''}
+function noteSatz(l,na){const L_=LI[l],N_=L_.a.length,b=Math.floor(muN/8)%N_,i=muN%8,ak=L_.a[b],naht=b===N_-1,A_=AK[naht&&i>3&&TU[l]||ak],rd=Math.floor(muN/8/N_),ru=rd?1+(rd-1)%2:0,mel=L_.m[b][i]||naht&&UE[l]&&UE[l][i]||0,ende=b%8===7&&i>5&&!naht&&l!=='boss',st=L_.t*(1+.3*na)*(ende?1.04:1),rest=(8-i)*st,w=(1-.32*na)*(.94+.08*Math.sin(b*1.57+i*.2));
 const B_=muT,takt=8*st,hoch=TER[ak];
  if(l==='boss'){// Treibende Oktaven links, rechts die Melodie, das Cello hält den Grundton
   klavTon(A_[0]-(A_[0]>40?12:0)+(i%2?12:0),B_,st*.9,i%4===0?.56:.38);if(i===0)streich('c',A_[0],B_,takt*.95,.16,.15);if(i===0||i===3||i===6)for(const n of hoch)klavTon(n-12,B_,st*.8,.28);if(mel){klavTon(mel,B_,st*1.5,.6);klavTon(mel+12,B_,st*1.3,.38)}
  }else if(l==='tief'){// Leises Ticken links, wie Schritte in einem Gang, rechts eine neugierige Melodie. Das Cello pocht dazu
   const p=[0,1,2,1,0,1,3,2][i];klavTon(A_[p],B_,st*(i%4===0?1.5:.7),i%4===0?.34:i%2?.16:.23);if(i===0)streich('c',A_[0],B_,takt*.4,.085,.25);if(i===4)streich('c',A_[1],B_,takt*.3,.05,.25);if(i===0&&b%4===3)streich('v',hoch[1],B_,takt,.022,1);if(mel){klavTon(mel,B_,st*3,.42);if(b%8>5)klavTon(mel+12,B_+.02,st*2.4,.16)}if((i===2||i===6)&&b%2)klavTon(hoch[2]+12,B_,st*.5,.1)
  }else{// Ruhig gebrochene Akkorde, das Pedal hält bis zum nächsten Takt
-  const g=l==='eins'?[0,-1,1,2,3,-1,2,-1]:[0,-1,2,-1,3,-1,1,-1],q=na&&i%4?-1:g[i],zw=b>=16,geige=zw||ru===2;if(q>=0)klavTon(A_[q],B_,rest+st*.5,(i===0?.4:.22+.03*Math.sin(i))*w);
+  const g=l==='eins'?[0,-1,1,2,3,-1,2,-1]:[0,-1,2,-1,3,-1,1,-1],q=na>.5&&i%4&&!naht?-1:g[i],zw=b>=16,geige=zw||ru===2;if(q>=0)klavTon(A_[q],B_,rest+st*(naht?1.4:.5),(i===0?.4:.22+.03*Math.sin(i))*w);
   // Warmer Teppich: Cello unten, zwei leise Geigen in der Mitte. Der allererste Anfang gehört dem Klavier allein
   if(i===0&&(ru||b>3)){streich('c',A_[0],B_,takt*.97,(ru||b>7?.12:.08)*w,1);if(ru||b>7){streich('v',hoch[0],B_,takt*.97,.03*w,1.3);streich('v',hoch[1],B_,takt*.97,.026*w,1.5)}}
   // In der zweiten Runde antwortet die Geige mit langen Tönen über dem Klavier
   if(i===4&&ru===1&&!zw&&b%2===1)streich('v',hoch[2]<74?hoch[2]+12:hoch[2],B_,takt*.9,.042*w,.9);
-  if(mel){const nx=L_.m[b].slice(i+1).findIndex(x=>x),len=st*((nx<0?8-i:nx+1)+.3);
+  if(mel){const nx=(naht&&UE[l]?L_.m[b].map((x,k)=>x||UE[l][k]):L_.m[b]).slice(i+1).findIndex(x=>x),len=st*((nx<0?8-i:nx+1)+.3);
    if(geige&&stT&&stT.v.length>6){streich('v',mel,B_-.06,len*(nx<0?1.05:1),.085*w,Math.min(.38,len*.35));if(i===0||i===4)klavTon(mel-12,B_,len,.24*w)}
    else{klavTon(mel,B_,len,(.46+(mel-72)*.007+(i===0?.04:0))*w);if(i===0){const u=hoch.map(n=>n>=mel-2?n-12:n).filter(n=>n<mel-2).sort((a,c)=>c-a);if(u[0]>58)klavTon(u[0],B_+.015,len,.24*w)}}}}
  muT+=st;muN++}
@@ -614,7 +626,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=67');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=68');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -1476,12 +1488,12 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 67, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 68, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=67')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=68')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
  ic=MAT.map(m=>{return icon(bild(m),60,1.25)});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('herzen').dataset.n='Herzen';
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
