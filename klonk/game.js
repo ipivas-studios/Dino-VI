@@ -336,7 +336,9 @@ function shatter(o,dx,dy){
  stop=Math.max(stop,.085*TUNE.stop.v);rumble(150,1,.8);
  wirf(o.k,X,Y,o.m==='kupfer'?tv(5,2):tv(4,1)+(Math.random()<.5));muenze(X,Y,o.m==='kupfer'?.12:.07);nach(o);if(P.lv[0]>0)bebe(o)}
 let hitG=false;
-function strike(){hitG=false;if(P.w===3)return;if(P.w>=4){schiess();return}let m=gTreffer();if(ebene&&P.w===2)m+=abwehr();if(P.w===2)m+=maehe();else if(m)hitG=true;const c=target(),cs=area(c),dx=Math.sign(c[0]+.5-(P.x-M.ox)/T),dy0=c[1]+.5-(P.y-4-M.oy)/T,dx0=c[0]+.5-(P.x-M.ox)/T;const ax=Math.abs(dx0)>Math.abs(dy0),ux=ax?Math.sign(dx0):0,uy=ax?0:Math.sign(dy0);let hit=0;if(hitG){P.en=Math.max(0,P.en-(ebene?.1:tv(.25,.55)));return}
+// Mit Angel, Bogen und Stab haut man am Amboss zu, statt zu angeln oder zu schießen
+const amAmboss=()=>{if(ebene||V||angel||P.w<3)return null;const o=grid.get(key(...target()));return o&&o.deco==='amboss'?o:null};
+function strike(){hitG=false;{const o=amAmboss();if(o){damage(o,0,Math.sign(px(o.x)-P.x),0);return}}if(P.w===3)return;if(P.w>=4){schiess();return}let m=gTreffer();if(ebene&&P.w===2)m+=abwehr();if(P.w===2)m+=maehe();else if(m)hitG=true;const c=target(),cs=area(c),dx=Math.sign(c[0]+.5-(P.x-M.ox)/T),dy0=c[1]+.5-(P.y-4-M.oy)/T,dx0=c[0]+.5-(P.x-M.ox)/T;const ax=Math.abs(dx0)>Math.abs(dy0),ux=ax?Math.sign(dx0):0,uy=ax?0:Math.sign(dy0);let hit=0;if(hitG){P.en=Math.max(0,P.en-(ebene?.1:tv(.25,.55)));return}
  for(const q of cs){const o=grid.get(key(...q));if(!o||!treff(o)||now-o.born<.15)continue;if(o.deco&&(hit||q!==c))continue;hit++;damage(o,o.deco||P.w?0:1/WZ[0].hits[o.m][P.lv[0]],ux,uy)}
  if(hit||m){P.en=Math.max(0,P.en-(ebene?.1:tv(.25,.55)));if(P.en<=0)sag('Hunger! Iss etwas, sonst geht alles langsamer')}
  if(!hit&&!m&&P.w!==2){const[ex,ey]=[px(c[0]),py(c[1])];if(ebene&&P.w===2)return;if(isLand(ex,ey)){dull();chip(ex,ey,1,COL.erde,3,30)}}}
@@ -365,8 +367,8 @@ function update(dt){
  P.x=Math.max(M.ox+8,Math.min(M.ox+M.gx*T-8,P.x));P.y=Math.max(M.oy+8,Math.min(M.oy+M.gy*T-8,P.y));
  const v=Math.hypot(P.vx,P.vy);if(v>12){const a=Math.floor(P.walk);P.walk+=dt*v*.115;if(Math.floor(P.walk)!==a&&Math.floor(P.walk)%2){step();if(v>60)fx.push({k:'dust',x:P.x,y:P.y+4,vx:-P.vx*.12,vy:-4,r:2,t:0,l:.25})}}else P.walk=0;
  P.blink-=dt;if(P.blink<-.12)P.blink=rnd(1.5,4);
- if(P.w===3){if(schlag&&P.cheer<=0){lock=true;angeln();buffer=0;P.swing=angel&&angel.t===0?0:-1;P.struck=true;P.dur=.4}if(P.swing>=0){P.swing+=dt/P.dur;if(P.swing>=1)P.swing=-1}}
- else{if(P.swing<0&&buffer>0&&P.cheer<=0){P.swing=0;P.struck=false;P.dur=SCHLAG*(P.w===2?.72:P.w===4?1.05:P.w===5?1.35:1)*(P.kl.handschuh?.82:1)*(P.en<=0?1.9:1)/TUNE.speed.v;const c=target();if(P.w>=4){if(inp.mode==='mouse')face(inp.mx+camX-P.x,inp.my+camY-P.y+4)}else if(P.w!==2||grid.has(key(...c))&&!gegner.some(q=>Math.hypot(q.x-P.x,q.y-P.y)<60))face(c[0]+.5-(P.x-M.ox)/T,c[1]+.5-(P.y-4-M.oy)/T)}
+ if(P.w===3&&(angel||!amAmboss())){if(schlag&&P.cheer<=0){lock=true;angeln();buffer=0;P.swing=angel&&angel.t===0?0:-1;P.struck=true;P.dur=.4}if(P.swing>=0){P.swing+=dt/P.dur;if(P.swing>=1)P.swing=-1}}
+ else{if(P.swing<0&&buffer>0&&P.cheer<=0){P.swing=0;P.struck=false;P.dur=SCHLAG*(P.w===2?.72:P.w===4?1.05:P.w===5?1.35:1)*(P.kl.handschuh?.82:1)*(P.en<=0?1.9:1)/TUNE.speed.v;const c=target();if(P.w>=4&&!amAmboss()){if(inp.mode==='mouse')face(inp.mx+camX-P.x,inp.my+camY-P.y+4)}else if(P.w!==2||grid.has(key(...c))&&!gegner.some(q=>Math.hypot(q.x-P.x,q.y-P.y)<60))face(c[0]+.5-(P.x-M.ox)/T,c[1]+.5-(P.y-4-M.oy)/T)}
   if(P.swing>=0){const b=P.swing;P.swing+=(halt?0:dt)/P.dur;if(b<.34&&P.swing>=.34&&P.w<4)whoosh();if(!P.struck&&P.swing>=.5){P.struck=true;strike()}if(P.swing>=1)P.swing=-1}}
  for(const o of grid.values()){if(o.hurt>0)o.hurt-=dt;if(o.wh>0)o.wh-=dt}
  DK.mx=mx;DK.my=my;pfeilTick(dt);if(V&&started)vorTick(dt);if(N.R){leuteTick(dt);sende()}if(gast()){if(N.da1)gastTick(dt)}else if(ebene){N.laut++;kTick(dt);N.laut--}else if(started&&szene<=0&&!V)lochTick(dt);
@@ -457,7 +459,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=19');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=20');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -864,7 +866,7 @@ function draw(){if(V&&V.ort==='fluss'){flussBild();sign();return}
  if(P.loch){const a=A.loch,l=grid.get(key(...P.loch)),s=l?Math.min(1,(now-l.born)*3):1;g.drawImage(atlas,...a,Math.round(px(P.loch[0])-a[2]*s/2),Math.round(py(P.loch[1])-a[3]*s/2),Math.round(a[2]*s),Math.round(a[3]*s))}}
  for(let i=decals.length;i--;){const d=decals[i],a=now-d.t;if(a>26){decals.splice(i,1);continue}g.globalAlpha=Math.min(1,(26-a)/6);g.fillStyle='#2b2230';g.fillRect(d.x,d.y+d.s-1,d.s+1,1);g.fillStyle=d.c;g.fillRect(d.x,d.y,d.s,d.s);}g.globalAlpha=1;
  // Zielfeld
- if(started&&P.cheer<=0&&!bm&&!(V&&V.ort!=='heim')&&P.w<3&&!(ebene&&gegner.length))area(target()).forEach(c=>{let o=grid.get(key(...c));if(!o||!treff(o))return;if(o.deco==='leer')o=o.ref;const w=o.geb?BAU[o.deco].w:1,X=M.ox+o.x*T,Y=M.oy+o.y*T,q=!o.deco?(Math.sin(performance.now()*.007)>0?0:1):1;g.fillStyle='#fff0d0cc';for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const x=a?X+T*w-1-q:X+q,y=b?Y+T-1-q:Y+q;g.fillRect(a?x-3:x,y,4,1);g.fillRect(x,b?y-3:y,1,4)}});
+ if(started&&P.cheer<=0&&!bm&&!(V&&V.ort!=='heim')&&(P.w<3||amAmboss())&&!(ebene&&gegner.length))area(target()).forEach(c=>{let o=grid.get(key(...c));if(!o||!treff(o))return;if(o.deco==='leer')o=o.ref;const w=o.geb?BAU[o.deco].w:1,X=M.ox+o.x*T,Y=M.oy+o.y*T,q=!o.deco?(Math.sin(performance.now()*.007)>0?0:1):1;g.fillStyle='#fff0d0cc';for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const x=a?X+T*w-1-q:X+q,y=b?Y+T-1-q:Y+q;g.fillRect(a?x-3:x,y,4,1);g.fillRect(x,b?y-3:y,1,4)}});
  // Schatten gesammelt, damit sie sich nicht überlagern
  const sicht=o=>{const X=px(o.x),Y=py(o.y);return X>camX-80&&X<camX+W+60&&Y>camY-24&&Y<camY+H+84};
  shg.clearRect(0,0,W,H);shg.save();shg.translate(-camX,-camY);
@@ -891,14 +893,17 @@ function loop(t){requestAnimationFrame(loop);let dt=Math.min(.033,(t-last)/1000|
 
 // ---------- Anzeige ----------
 let ic=[];
-const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=19);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
+const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=20);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
 const chips=c=>c.map((v,i)=>v?`<b class="${hab(i)<v?'no':''}"><i class="ic" style="${ic[i]}"></i>${hab(i)}/${v}</b>`:'').join('');
 function hud(p){MAT.forEach((m,i)=>{const e=$('r'+i);e.lastElementChild.textContent=P.res[i];e.classList.toggle('voll',platz(i)<=0);e.hidden=!P.seen[m]});if(p!==undefined){const e=$('r'+p);e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}
  const u=$('up');let html='';if(near){const d=near.deco,b=BAU[d];if(REZ[d]){const r=REZ[d],ok=kann(r.rein);html=`<span>${b.n}</span><small>${chips(r.rein)}<b>=&nbsp;<i class="ic" style="${ic[MAT.indexOf(r.raus)]}"></i></b></small><em>${near.q?near.q+' von '+r.max+' im Ofen. ':''}${ok?'Draufhauen legt nach':'Noch zu wenig Material'}</em>`}
   else if(near.inv){const l=near.inv.map((v,i)=>v?`<b><i class="ic" style="${ic[i]}"></i>${v}</b>`:'').join('');html=`<span>${b.n}</span><small>${l||'Noch leer'}</small><em>${inp.mode==='pad'?'Y':inp.mode==='touch'?'„Öffnen“':'E'} öffnet die Kiste</em>`}
   else if(d==='werkbank')html=`<span>Werkbank</span><em>Draufhauen öffnet die Extras für deine Werkzeuge</em>`;
-  else if(d==='amboss'){const n=naechste();html=!n?`<span>${wzName(P.w,P.lv[P.w])}</span><em>Besser geht es nicht</em>`:!n.cost?`<span>${wzName(P.w,n.t)}</span><em>${STUFE[n.t]} gibt es erst auf einer anderen Insel</em>`:`<span>${wzName(P.w,n.t)}</span><small>${chips(n.cost)}</small>${n.t===1&&KUPFER[P.w]?`<em>${KUPFER[P.w]}</em>`:''}<em>${canUp()?(forge?'Weiter! '+forge+' von 4':'Hau mit '+(P.w===2?'dem Schwert':'der '+WZ[P.w].n)+' drauf'):'Noch zu wenig Material'}</em>`}}
- if(u._h!==html)u.innerHTML=u._h=html;leiste();if(menuAuf)menuBau()}
+  else if(d==='amboss'){const n=naechste();html=!n?`<span>${wzName(P.w,P.lv[P.w])}</span><em>Besser geht es nicht</em>`:!n.cost?`<span>${wzName(P.w,n.t)}</span><em>${STUFE[n.t]} gibt es erst auf einer anderen Insel</em>`:`<span>${wzName(P.w,n.t)}</span><small>${chips(n.cost)}</small>${n.t===1&&KUPFER[P.w]?`<em>${KUPFER[P.w]}</em>`:''}<em>${canUp()?(forge?'Weiter! '+forge+' von 4':'Hau mit '+(P.w===2||P.w>3?'dem ':'der ')+WZ[P.w].n+' drauf'):'Noch zu wenig Material'}</em>`}}
+ if(u._h!==html)u.innerHTML=u._h=html;leiste();if(menuAuf){if(gedr)gedrN=true;else menuBau()}}
+// Solange ein Finger oder die Maustaste unten ist, bleibt das Menü stehen. Sonst verschwindet der Knopf unter dem Finger, wenn sich nebenbei eine Kiste füllt
+let gedr=0,gedrN=false;
+const druckAus=()=>{if(!gedr)return;const d=gedr;setTimeout(()=>{if(gedr!==d)return;gedr=0;if(gedrN){gedrN=false;if(menuAuf)menuBau()}},90)};
 let signF='',kbT='',leT='';
 // Werkzeugleiste unten
 function leiste(){const t=ebene+P.lv.join()+P.w+(slotT>0?'r'+slotRuf:'')+'|'+Math.ceil(P.en)+'|'+P.hz+'/'+maxHz();if(t===leT)return;leT=t;[...$('leiste').children].forEach((b,i)=>{const l=P.lv[i];b.classList.toggle('akt',i===P.w);b.classList.toggle('ruf',slotT>0&&slotRuf===i);b.classList.toggle('leer',l<0);b.hidden=i>=4&&l<0;b.classList.toggle('aus',!!ebene&&i!==2&&i<4);if(b._l!==l){b._l=l;b.title=l<0?WZ[i].n+' (noch nicht gebaut)':wzName(i,l);b.querySelector('i').style.cssText=icon(`w${i}${Math.max(0,l)}_${i!==3?4:6}`,52,i===3?1.25:1.5)}});
@@ -972,7 +977,8 @@ function tu(akt,n){const B=akt==='kleid'?KLEID:BAU;if(!Object.hasOwn(B,n))return
 $('liste').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b)return;const k=b.dataset.k;if(e.detail===0||e.detail===2){waehlFach(k);mach(k)}else waehlFach(k)});
 $('liste').addEventListener('pointerover',e=>{const b=e.target.closest('.slot');if(b&&e.pointerType==='mouse')waehlFach(b.dataset.k)});
 $('detail').addEventListener('click',e=>{const b=e.target.closest('#los');if(b)mach(b.dataset.los)});
-$('menu').addEventListener('pointerdown',e=>{if(e.target===$('menu'))menu(false)});
+let gedrZ=0;addEventListener('pointerup',druckAus,true);addEventListener('pointercancel',druckAus,true);
+$('menu').addEventListener('pointerdown',e=>{gedr=++gedrZ;if(e.target===$('menu'))menu(false)});
 $('t0').onclick=()=>tab(0);$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);$('t3').onclick=()=>tab(3);$('t4').onclick=()=>tab(4);$('zu').onclick=()=>menu(false);
 $('leiste').innerHTML=WZ.map((w,i)=>`<button><i></i><u>${i+1}</u></button>`).join('');[...$('leiste').children].forEach((b,i)=>b.addEventListener('pointerdown',e=>{e.preventDefault();audio();waehle(i)}));
 $('hunger').onclick=()=>{audio();essen()};
@@ -997,14 +1003,14 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 19, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 20, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=19')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=20')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
- ic=MAT.map(m=>{const a=A[bild(m)];return`background-image:url(atlas.png?v=19);background-size:${atlas.width*2}px;background-position:-${a[0]*2}px -${a[1]*2}px`});MAT.forEach((m,i)=>$('r'+i).firstElementChild.style.cssText=ic[i]);
+ ic=MAT.map(m=>{const a=A[bild(m)];return`background-image:url(atlas.png?v=20);background-size:${atlas.width*2}px;background-position:-${a[0]*2}px -${a[1]*2}px`});MAT.forEach((m,i)=>$('r'+i).firstElementChild.style.cssText=ic[i]);
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
 })();
 addEventListener('resize',size);
