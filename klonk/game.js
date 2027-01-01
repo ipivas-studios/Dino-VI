@@ -61,7 +61,7 @@ const KLEID={
  flink:{insel:2,n:'Flinker Schal',d:'Nach einer Rolle kannst du fast sofort wieder rollen',icon:'flink',cost:K({leder:18,barren:4})},
  rollhieb:{bank:1,insel:2,n:'Rollhieb',d:'Schlag mitten in der Rolle zu: Clonky springt mit dem Schwert voran heraus und trifft besonders hart',icon:'rollhieb',cost:K({barren:8,leder:20})},
  wucht:{bank:1,insel:2,n:'Schwerer Hammerkopf',d:'Jeder dritte Schlag mit Spitzhacke und Axt zählt doppelt',icon:'wucht',cost:K({barren:6,platte:15})},
- saege:{bank:1,insel:2,n:'Holzfäller',d:'Jeder Baum gibt 6 bis 10 Holz statt 5 bis 8',icon:'saege',cost:K({barren:6,planke:15})},
+ saege:{bank:1,insel:2,n:'Holzfäller',d:'Jeder Baum gibt mehr Holz',icon:'saege',cost:K({barren:6,planke:15})},
  koeder:{bank:1,insel:2,n:'Köderdose',d:'Fische beißen viel schneller an',icon:'koeder',cost:K({barren:4,pilz:20})},
  guertel:{bank:1,ende:1,insel:2,n:'Werkzeuggürtel',d:'Clonky nimmt beim Zuschlagen von selbst das richtige Werkzeug: Axt für Bäume, Spitzhacke für Steine und Erz, Schwert für Tiere und Gegner',icon:'guertel',cost:K({barren:20,leder:30,planke:60})},
  klee:{bank:1,insel:2,n:'Glücksklee',d:'Öfter goldene Bäume, und manchmal gibt es beim Abbauen das Doppelte',icon:'klee',cost:K({leder:14,kohle:20})}};
@@ -613,7 +613,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=65');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=66');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -1475,12 +1475,12 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 65, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 66, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=65')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=66')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
  ic=MAT.map(m=>{return icon(bild(m),60,1.25)});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('herzen').dataset.n='Herzen';
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
