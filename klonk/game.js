@@ -513,7 +513,7 @@ const notenT=s=>{const r=[];for(let i=0;i<s.length;)if(s[i]==='.'){r.push(0);i++
 const hz=m=>440*Math.pow(2,(m-69)/12);
 function klavLaden(){if(klT||!window.KLAVIER||!ac)return;klT=[];for(const k in KLAVIER){const b=atob(KLAVIER[k]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);const da=q=>klT.push([+k,q]);try{const p=ac.decodeAudioData(u.buffer,da,()=>{});p&&p.catch&&p.catch(()=>{})}catch(e){}}}
 // Eine Taste: v 0 bis 1 ist die Anschlagstärke, leise klingt auch dunkler. Tiefe Töne sitzen links, hohe rechts
-function taste(m,t,len,v){let b=null;for(const q of klT)if(!b||Math.abs(q[0]-m)<Math.abs(b[0]-m))b=q;if(!b)return;t=Math.max(ac.currentTime,t+Math.random()*.012);v*=.93+Math.random()*.14;
+function klavTon(m,t,len,v){let b=null;for(const q of klT)if(!b||Math.abs(q[0]-m)<Math.abs(b[0]-m))b=q;if(!b)return;t=Math.max(ac.currentTime,t+Math.random()*.012);v*=.93+Math.random()*.14;
  const s=ac.createBufferSource(),e=ac.createGain(),f=ac.createBiquadFilter();s.buffer=b[1];s.playbackRate.value=Math.pow(2,(m-b[0])/12);f.type='lowpass';f.frequency.value=Math.min(13000,2200+hz(m)*3+v*v*9000);f.Q.value=.3;
  e.gain.setValueAtTime(v*v*.5+v*.35,t);e.gain.setValueAtTime(v*v*.5+v*.35,t+len);e.gain.setTargetAtTime(0,t+len,.16);s.connect(f);f.connect(e);if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=Math.max(-.45,Math.min(.45,(m-64)/60));e.connect(p);p.connect(musG)}else e.connect(musG);s.start(t);s.stop(t+len+1.1)}
 function musBau(){musG=ac.createGain();musG.gain.value=TUNE.mus.v*MUL;const r=ac.sampleRate,ir=ac.createBuffer(2,r*2.3|0,r);for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<d.length;i++){const q=i/d.length;l+=((Math.random()*2-1)-l)*(.55-.42*q);d[i]=i<r*.018?0:l*Math.pow(1-q,3.2)}}
@@ -523,14 +523,14 @@ function musik(){if(!ac||ac.state!=='running')return;if(!musG)musBau();klavLaden
  while(muT<c+.2){noteSatz(l,!ebene&&dunkel()>.5);}}
 function noteSatz(l,na){const L_=LI[l],N_=L_.a.length,b=Math.floor(muN/8)%N_,i=muN%8,ak=L_.a[b],A_=AK[ak],ru=Math.floor(muN/8/N_)%3,mel=L_.m[b][i],ende=b%8===7&&i>4&&l!=='boss',st=L_.t*(na?1.3:1)*(ende?1.06+.05*(i-4):1),rest=(8-i)*st,w=(na?.68:1)*(.94+.08*Math.sin(b*1.57+i*.2));
  if(l==='boss'){// Treibende Oktaven links, rechts die Melodie in Oktaven
-  taste(A_[0]-(A_[0]>40?12:0)+(i%2?12:0),muT,st*.9,i%4===0?.62:.44);if(i===0||i===3||i===6)for(const n of TER[ak])taste(n-12,muT,st*.8,.34);if(mel){taste(mel,muT,st*1.5,.66);taste(mel+12,muT,st*1.3,.46)}
- }else if(l==='tief'){if(i===0){taste(A_[0],muT,rest+st,.4);taste(A_[1],muT+.05,rest+st,.27)}if(i===3)taste(A_[3],muT,rest,.24);if(i===5)taste(A_[4],muT,rest,.22);if(mel){taste(mel,muT,st*4.5,.44);if(i===0&&b%2)taste(mel+12,muT+st*2,st*4,.2)}
+  klavTon(A_[0]-(A_[0]>40?12:0)+(i%2?12:0),muT,st*.9,i%4===0?.62:.44);if(i===0||i===3||i===6)for(const n of TER[ak])klavTon(n-12,muT,st*.8,.34);if(mel){klavTon(mel,muT,st*1.5,.66);klavTon(mel+12,muT,st*1.3,.46)}
+ }else if(l==='tief'){if(i===0){klavTon(A_[0],muT,rest+st,.4);klavTon(A_[1],muT+.05,rest+st,.27)}if(i===3)klavTon(A_[3],muT,rest,.24);if(i===5)klavTon(A_[4],muT,rest,.22);if(mel){klavTon(mel,muT,st*4.5,.44);if(i===0&&b%2)klavTon(mel+12,muT+st*2,st*4,.2)}
  }else{// Linke Hand: gebrochene Akkorde, das Pedal hält bis zum nächsten Takt
-  const g=l==='eins'?[0,1,2,3,4,3,2,1]:[0,1,3,-1,4,-1,3,1],q=na&&i%2?-1:g[i];if(q>=0)taste(A_[q],muT,rest+st*.4,(i===0?.47:.27+.03*Math.sin(i))*w);
+  const g=l==='eins'?[0,1,2,3,4,3,2,1]:[0,1,3,-1,4,-1,3,1],q=na&&i%2?-1:g[i];if(q>=0)klavTon(A_[q],muT,rest+st*.4,(i===0?.47:.27+.03*Math.sin(i))*w);
   // Im dritten Durchgang ruht die Melodie, nur ein paar hohe Töne glitzern
-  if(ru===2&&b<16){if((i===2||i===5)&&b%2===0)taste(TER[ak][i===2?2:1]+12,muT,rest+st,.3*w)}
-  else if(mel){const lang=L_.m[b].slice(i+1).findIndex(x=>x),len=st*((lang<0?8-i:lang+1)+.35),s_=(.53+(mel-72)*.008+(i===0?.05:0))*w;taste(mel,muT,len,s_);
-   if(i===0||i===4&&ru===1){const u=TER[ak].map(n=>n>=mel-2?n-12:n).filter(n=>n<mel-2).sort((a,c)=>c-a);if(u[0]>58)taste(u[0],muT+.012,len,.3*w);if(ru===1&&i===0&&b>7&&mel<80)taste(mel+12,muT+.02,len,.24*w)}}}
+  if(ru===2&&b<16){if((i===2||i===5)&&b%2===0)klavTon(TER[ak][i===2?2:1]+12,muT,rest+st,.3*w)}
+  else if(mel){const lang=L_.m[b].slice(i+1).findIndex(x=>x),len=st*((lang<0?8-i:lang+1)+.35),s_=(.53+(mel-72)*.008+(i===0?.05:0))*w;klavTon(mel,muT,len,s_);
+   if(i===0||i===4&&ru===1){const u=TER[ak].map(n=>n>=mel-2?n-12:n).filter(n=>n<mel-2).sort((a,c)=>c-a);if(u[0]>58)klavTon(u[0],muT+.012,len,.3*w);if(ru===1&&i===0&&b>7&&mel<80)klavTon(mel+12,muT+.02,len,.24*w)}}}
  muT+=st;muN++}
 
 // ================= KOOP =================
@@ -554,7 +554,7 @@ const z_=(v,s=0)=>Number.isFinite(+v)?+v:s,r1=v=>Math.round(v*10)/10;
 const melde=(...a)=>{if(host()){N.ev.push([++N.en,...a]);if(N.ev.length>14)N.ev.shift()}};
 const code_=()=>Array.from({length:6},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.random()*31|0]).join('');
 function koopText(t,link){$('kt').textContent=t;$('klink').hidden=!link;if(link){$('kadr').value=link}}
-async function raum_(){const m=await import('./raum.js?v=44');return m.eigenerRaum}
+async function raum_(){const m=await import('./raum.js?v=45');return m.eigenerRaum}
 async function einladen(){if(V)vorEnde(true);begin(1);$('koopf').hidden=false;$('tune').hidden=true;$('gear').textContent='Regler';if(host()){koopText(N.leute.size?`${anz_()} spielen zusammen.`:'Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link);return}koopText('Raum wird geöffnet …');try{const c=code_(),E=await raum_();N.R=await E.join(c,'host');N.rolle='host';N.link=location.origin+location.pathname+'#k='+c;N.R.onPeers(x=>peersHost(x.peers),()=>{});koopText('Schick den Link an deine Mitspieler. Ihr könnt zu viert spielen.',N.link)}catch(e){N.rolle='solo';koopText('Der Raum ging nicht auf. Prüf deine Internetverbindung und versuch es noch mal.')}}
 async function beitreten(c){$('koopf').hidden=false;koopText('Verbinde …');try{const E=await raum_();N.R=await E.join(c,'gast');N.rolle='gast';N.da=performance.now();grid=gridW;gridW.clear();gegner.length=loot.length=regrow.length=0;P.loch=null;N.R.onPeers(x=>peersGast(x.peers),()=>getrennt());koopText('Verbunden. Warte auf die Insel …')}catch(e){N.rolle='solo';koopText('Kein Kontakt zum Gastgeber. Ist das Spiel dort noch offen? Lade die Seite neu, um es noch mal zu versuchen.')}}
 function getrennt(){if(!gast()||N.ende)return;N.ende=true;$('koopf').hidden=false;koopText('Die Verbindung ist weg. Lade die Seite neu, um es noch mal zu versuchen.')}
@@ -1099,7 +1099,7 @@ function messung(){const e=$('mess');if($('tune').hidden)return;const p=N.ping?M
 
 // ---------- Anzeige ----------
 let ic=[];
-const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=44);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
+const icon=(n,px_,k=2)=>{const a=A[n];const w=Math.min(px_,Math.round(a[2]*k)),h=Math.min(px_,Math.round(a[3]*k));return`width:${w}px;height:${h}px;background-image:url(atlas.png?v=45);background-size:${atlas.width*k}px;background-position:${-(a[0]+a[2]/2)*k+w/2}px ${-(a[1]+a[3]/2)*k+h/2}px`};
 const chips=c=>c.map((v,i)=>v?`<b data-n="${NAME[MAT[i]]}" class="${hab(i)<v?'no':''}"><i class="ic" style="${ic[i]}"></i>${hab(i)}/${v}</b>`:'').join('');
 // Beschriftung: über Symbolen sofort, in der Welt, wenn die Maus kurz ruht
 let tipE=null,tipS='';function tip(t,x,y){const e=$('tip');if(!t){if(!e.hidden){e.hidden=true;tipS=''}return}if(tipS!==t){tipS=t;e.textContent=t;e.hidden=false;e._w=e.offsetWidth}e.style.transform=`translate(${Math.min(innerWidth-e._w-6,x+16)}px,${y>innerHeight-70?y-40:y+20}px)`}
@@ -1243,14 +1243,14 @@ let takt=null;function hinten(an){if(an&&host()&&!takt){try{takt=new Worker(URL.
 document.addEventListener('visibilitychange',()=>hinten(document.hidden));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){sichern();ac&&ac.suspend();still&&still.pause();viaEl&&viaEl.pause()}else if(ac&&started)wake()});
 let ping;
-function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 44, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
+function report(){const a=ac?ac.currentTime:0;setTimeout(()=>{$('info').textContent='Version 45, '+(!ac?'kein Ton-System':ac.state+', '+(ac.currentTime>a?'läuft':'steht')+', '+ac.sampleRate+' Hz')+(viaEl?', Ersatzweg':'')},500)}
 $('snd').onclick=e=>{audio();e.currentTarget.blur();klonk('stein',.2);setTimeout(()=>klonk('gold',.4),260);setTimeout(()=>sching('gold'),520);report()};
 $('snd2').onclick=e=>{audio();e.currentTarget.blur();ping=ping||new Audio(wav(.9,t=>.8*[690,1240,1985].reduce((a,f,i)=>a+Math.sin(6.283*f*t)*Math.exp(-t*(6+i*3))*[.5,.3,.2][i],0)*Math.min(1,t*500)));ping.currentTime=0;ping.play().catch(x=>$('info').textContent='Ton 2: '+x.name);report()};
 $('alt').onclick=e=>{audio();useEl(!viaEl);e.currentTarget.textContent=viaEl?'Ersatzweg ist an':'Nur Ton 2 gehört? Tippen';e.currentTarget.blur();klonk('gold',.3);report()};
 (async()=>{
- [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=44')));
+ [atlas,kerkerIm,heimIm,...bg]=await Promise.all(['atlas.png','kerker.png','heim.png','boden.png',0,1,2,3,4,5].map(n=>load((typeof n==='string'?n:`wasser${n}.png`)+'?v=45')));
  const w=document.createElement('canvas');w.width=atlas.width;w.height=atlas.height;const c=w.getContext('2d');c.drawImage(atlas,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#fff';c.fillRect(0,0,w.width,w.height);white=w;faerbe();
- ic=MAT.map(m=>{const a=A[bild(m)],k=1.25;return`width:${a[2]*k}px;height:${a[3]*k}px;background-image:url(atlas.png?v=44);background-size:${atlas.width*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px`});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('herzen').dataset.n='Herzen';
+ ic=MAT.map(m=>{const a=A[bild(m)],k=1.25;return`width:${a[2]*k}px;height:${a[3]*k}px;background-image:url(atlas.png?v=45);background-size:${atlas.width*k}px;background-position:${-a[0]*k}px ${-a[1]*k}px`});MAT.forEach((m,i)=>{const e=$('r'+i);e.firstElementChild.style.cssText=ic[i];e.dataset.n=NAME[m]});$('herzen').dataset.n='Herzen';
  slide();P.dg=neuD();P.lochT=rnd(300,480);world();laden();size();hud();requestAnimationFrame(loop);
 })();
 addEventListener('resize',size);
