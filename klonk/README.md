@@ -7,3 +7,5 @@ Spielen: https://ipivas-studios.github.io/Dino-VI/klonk/
 - Tastatur: WASD, Leertaste oder Maus schlägt, 1 bis 5 Werkzeug, E Menü oder Kiste, I Rucksack, Q essen
 - Controller: links laufen, rechts drehen, A schlägt, Y bauen, B essen, Select Rucksack, Schultertasten wechseln das Werkzeug
 - Handy: links wischen, rechts draufhalten, Werkzeug unten antippen
+
+Koop: Auf dem Startbild „Zusammen spielen“ antippen und den Link verschicken, bis zu vier Leute. Jeder hat seinen eigenen Rucksack, Kisten, Münzen und Werkzeug gehören allen.
