@@ -4,7 +4,7 @@
 <meta name="claude:search" content="Spielbarer Anfang eines Pixelart-Sammelspiels: Ein Maulwurf mit Helm fällt Bäume, klopft Steine und seltenes Kupfer, sammelt Pilze, angelt und jagt Wild, aus dessen Leder er Kleidung näht. Über ein Bauen-Menü stellt man Brenner, Schmiede und Amboss auf und macht die Werkzeuge in der Leiste unten besser. Abendliche Insel, top-down mit etwas Tiefe, für PC, Controller und Handy.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <style>
-@font-face{font-family:Px;src:url(font.woff2?v=78) format("woff2")}
+@font-face{font-family:Px;src:url(font.woff2?v=79) format("woff2")}
 :root{color-scheme:dark;--ink:#1f1b33;--pan:#2a2230;--hi:#ffc13d;--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#1e465d;color:#fff;font:19px/1.2 Px,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -128,7 +128,7 @@ kbd{display:inline-block;min-width:1.5em;padding:0 .4em;margin:0 2px;font:inheri
 @media(max-width:600px){#pin{max-width:190px}#pini strong{font-size:15px}#pini small{font-size:14px;gap:1px 8px}}@media(max-height:520px){#pin{max-width:210px;padding-top:4px;padding-bottom:5px}#pini strong,#pini small{font-size:14px}}
 </style></head><body><script>
 // Ein fester Link: Liegt online eine neuere Fassung, wird sie einmal frisch geladen
-(function(){var hier='78';if(!/github\.io$/.test(location.hostname)||!/^\d+$/.test(hier))return;fetch('stand.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^\d+$/.test(t)||+t<=+hier||document.body.classList.contains('play'))return;var k='klonkNeu'+t;try{if(sessionStorage[k])return;sessionStorage[k]=1}catch(e){return}location.replace(location.pathname+'?'+t+location.hash)}).catch(function(){})})();
+(function(){var hier='79';if(!/github\.io$/.test(location.hostname)||!/^\d+$/.test(hier))return;fetch('stand.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){t=t.trim();if(!/^\d+$/.test(t)||+t<=+hier||document.body.classList.contains('play'))return;var k='klonkNeu'+t;try{if(sessionStorage[k])return;sessionStorage[k]=1}catch(e){return}location.replace(location.pathname+'?'+t+location.hash)}).catch(function(){})})();
 </script>
 <canvas id="c"></canvas>
 <div id="top"><div id="res"><span id="r0" hidden><i class="ic"></i><em>0</em></span><span id="r11" hidden><i class="ic"></i><em>0</em></span><span id="r1" hidden><i class="ic"></i><em>0</em></span><span id="r12" hidden><i class="ic"></i><em>0</em></span><span id="r2" hidden><i class="ic"></i><em>0</em></span><span id="r6" hidden><i class="ic"></i><em>0</em></span><span id="r14" hidden><i class="ic"></i><em>0</em></span><span id="r15" hidden><i class="ic"></i><em>0</em></span><span id="r10" hidden><i class="ic"></i><em>0</em></span><span id="r5" hidden><i class="ic"></i><em>0</em></span><span id="r13" hidden><i class="ic"></i><em>0</em></span><span id="r8" hidden><i class="ic"></i><em>0</em></span><span id="r3" hidden><i class="ic"></i><em>0</em></span><span id="r4" hidden><i class="ic"></i><em>0</em></span><span id="r9" hidden><i class="ic"></i><em>0</em></span><span id="r7" hidden><i class="ic"></i><em>0</em></span><span id="r16" hidden><i class="ic"></i><em>0</em></span><span id="r17" hidden><i class="ic"></i><em>0</em></span><span id="r18" hidden><i class="ic"></i><em>0</em></span><span id="r19" hidden><i class="ic"></i><em>0</em></span><span id="r20" hidden><i class="ic"></i><em>0</em></span><span id="r21" hidden><i class="ic"></i><em>0</em></span></div>
@@ -141,5 +141,5 @@ kbd{display:inline-block;min-width:1.5em;padding:0 .4em;margin:0 2px;font:inheri
 <div id="koopf" class="px" hidden><p id="kt" aria-live="polite"></p><div id="klink"><input id="kadr" readonly aria-label="Link zum Mitspielen"><button id="kteil">Link teilen</button></div><button id="kweg">Schließen</button></div>
 <div id="lehr" hidden><div id="lehrt"></div><button id="lehrx">Überspringen</button></div><div id="kartl" role="dialog" aria-modal="true" aria-labelledby="kartt" hidden><div><span id="kartr"><i id="kartb"></i></span><strong id="kartt"></strong><p id="kartp"></p><span id="kartz"></span><button id="kartw">Weiter</button></div></div><button id="koopb">Zusammen spielen</button>
 <button id="start"><b>Losklopfen</b><span id="how"></span></button>
-<script src="game.js?v=78"></script><script src="klavier.js" async></script>
+<script src="game.js?v=79"></script><script src="klavier.js" async></script>
 </body></html>

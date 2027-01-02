@@ -15,7 +15,7 @@ class Basis{
 }
 class PeerRaum extends Basis{
  static async auf(code,rolle){const host=rolle==='host',r=new PeerRaum(host?'host':'');r.host=host;r.C=new Map();
-  const peer=async()=>{const{Peer}=await import('./netz/peer.js'),o={debug:0,...(window.__peerServer||{})},name='klonk78-'+code,p=r.p=host?new Peer(name,o):new Peer(o);
+  const peer=async()=>{const{Peer}=await import('./netz/peer.js'),o={debug:0,...(window.__peerServer||{})},name='klonk79-'+code,p=r.p=host?new Peer(name,o):new Peer(o);
    try{const id=await warte(new Promise((ok,x)=>{p.on('open',ok);p.on('error',x)}),9000,'vermittlung');p.on('disconnected',()=>{if(!r.zu)setTimeout(()=>{try{p.reconnect()}catch{}},1500)});
     if(host){p.on('connection',c=>r.neu(c));return}r.name_(id);await warte(new Promise((ok,x)=>{const c=p.connect(name,{reliable:false,serialization:'json'});p.on('error',x);c.on('open',()=>{r.neu(c,1);ok()});c.on('error',x)}),8000,'gastgeber')}catch(e){p.destroy();r.p=null;throw e}};
   if(host){r.funk=await funkHost(code,c=>r.neu(c,1)).catch(()=>null);await Promise.any([peer(),r.funk?r.funk.bereit:Promise.reject(new Error('funk'))]).catch(e=>{r.leave();throw e})}
